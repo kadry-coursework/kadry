@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кадры — интерактивный прототип</title>
+  <link rel="stylesheet" href="../static/css/prototype.css">
+</head>
+<body>
+  <header>
+    <a class="brand" id="brand" href="#welcome" aria-label="Кадры — главная">
+      <img alt="кадры." src="../static/img/asset-06.png">
+    </a>
+    <nav class="nav" id="mainnav">
+    </nav>
+  </header>
+  <main class="wrap">
+    <section class="view hidden" id="welcome">
+    </section>
+    <section id="catalog">
+      <div class="intro">
+        <div>
+          <div class="eyebrow">
+            Кадры / открытые возможности
+          </div>
+          <h1>Задания<span style="color:#aa7a84">.</span></h1>
+        </div>
+        <p>
+          Найдите идею, частью которой хочется стать. Творческие съёмки, новые команды и оплачиваемые сотрудничества.
+        </p>
+      </div>
+      <div class="filters">
+        <input class="field" id="search" placeholder="Поиск по названию или описанию" aria-label="Поиск заданий">
+        <select class="field" id="category" aria-label="Специальность">
+          <option value="">
+            Все специальности
+          </option>
+        </select>
+        <select class="field" id="city" aria-label="Город">
+          <option value="">
+            Все города
+          </option>
+        </select>
+        <button class="reset" id="reset">
+          Сбросить
+        </button>
+      </div>
+      <div class="results">
+        <span id="count">
+        </span>
+        <label>
+          Сортировка:
+          <select id="sort" style="border:0;background:transparent;color:var(--wine)">
+            <option value="new">
+              Сначала новые
+            </option>
+          </select>
+        </label>
+      </div>
+      <div class="grid" id="cards">
+      </div>
+    </section>
+    <section id="detail" class="hidden">
+    </section>
+    <section id="creatorsCatalog">
+      <div class="intro">
+        <div>
+          <div class="eyebrow">
+            Кадры / творческое сообщество
+          </div>
+          <h1>Креаторы<span style="color:#aa7a84">.</span></h1>
+        </div>
+        <div>
+          <p>
+            Найдите тех, с кем ваша идея обретёт форму. Знакомьтесь с работами, открывайте новые имена и собирайте свою команду.
+          </p>
+          <button class="primary" onclick="startCreate()">
+            + Создать задание
+          </button>
+        </div>
+      </div>
+      <div class="filters">
+        <input class="field" id="c_search" placeholder="Имя или никнейм" aria-label="Поиск креаторов">
+        <select class="field" id="c_category" aria-label="Специальность">
+          <option value="">
+            Все специальности
+          </option>
+        </select>
+        <select class="field" id="c_city" aria-label="Город">
+          <option value="">
+            Все города
+          </option>
+        </select>
+        <select class="field" id="c_price" aria-label="Стоимость в час">
+          <option value="">
+            Любая цена / час
+          </option>
+          <option value="3000">
+            До 3 000 ₽ / ч
+          </option>
+          <option value="5000">
+            До 5 000 ₽ / ч
+          </option>
+          <option value="8000">
+            До 8 000 ₽ / ч
+          </option>
+        </select>
+        <select class="field" id="c_rating" aria-label="Рейтинг">
+          <option value="">
+            Любой рейтинг
+          </option>
+          <option value="4.5">
+            От 4,5
+          </option>
+          <option value="4.8">
+            От 4,8
+          </option>
+        </select>
+        <button class="reset" id="c_reset">
+          Сбросить
+        </button>
+      </div>
+      <div class="results">
+        <span id="c_count">
+        </span>
+        <label>
+          Сортировка:
+          <select id="c_sort" style="border:0;background:transparent;color:var(--wine)">
+            <option value="new">
+              Сначала новые
+            </option>
+            <option value="rating">
+              По рейтингу
+            </option>
+            <option value="price">
+              По стоимости
+            </option>
+          </select>
+        </label>
+      </div>
+      <div class="grid" id="c_cards">
+      </div>
+    </section>
+    <section id="creatorDetail" class="hidden">
+    </section>
+    <section class="view hidden" id="workspace">
+    </section>
+    <footer class="foot">
+      <a class="footer-brand" href="#welcome" aria-label="Кадры — главная">
+        <img alt="кадры." src="../static/img/asset-06.png">
+      </a>
+      <div class="footerlinks">
+        <button class="plain-link" onclick="showAbout()">
+          О платформе
+        </button>
+        <button class="plain-link" onclick="document.getElementById('contactInfo').showModal()">
+          Контакты
+        </button>
+      </div>
+    </footer>
+  </main>
+  <dialog id="aboutInfo">
+    <button class="close" onclick="this.closest('dialog').close()" aria-label="Закрыть">
+      ×
+    </button>
+    <h2>
+      О платформе
+    </h2>
+    <p>
+      «Кадры» — пространство творческого сотрудничества, где идеи находят своих людей.
+    </p>
+    <a class="outline" href="#creators" onclick="this.closest('dialog').close()">
+      Смотреть креаторов
+    </a>
+  </dialog>
+  <dialog id="contactInfo">
+    <button class="close" onclick="this.closest('dialog').close()" aria-label="Закрыть">
+      ×
+    </button>
+    <h2>
+      Контакты
+    </h2>
+    <p>
+      Контактные данные будут добавлены перед запуском платформы.
+    </p>
+  </dialog>
+  <dialog id="auth" aria-labelledby="authTitle" aria-describedby="authText">
+    <button class="close" onclick="document.getElementById('auth').close()" aria-label="Закрыть">
+      ×
+    </button>
+    <div class="eyebrow">
+      Кадры / личный аккаунт
+    </div>
+    <h2 id="authTitle">
+    </h2>
+    <p id="authText">
+    </p>
+    <form class="modalfields" id="authForm">
+      <label class="auth-extra">
+        Электронная почта
+        <input class="field" type="email" id="email" placeholder="name@example.com" value="demo@example.com" required>
+      </label>
+      <label class="auth-extra" id="nickLabel">
+        Уникальный никнейм
+        <input class="field" id="nickname" placeholder="Ваш никнейм" value="demo.creator" required pattern="[A-Za-z0-9_.-]+">
+      </label>
+      <label class="auth-extra">
+        Пароль
+        <input class="field" type="password" placeholder="Демо-пароль" value="demo1234" minlength="6" required>
+      </label>
+      <button class="primary" id="authSubmit">
+        Создать аккаунт
+      </button>
+    </form>
+    <button class="linkbtn" id="switchAuth">
+    </button>
+    <div class="notice" style="margin-top:16px">
+      Демо: используйте подставленные данные. Реальный аккаунт не создаётся. Пароль и почта не сохраняются и не отправляются. Демо-вход открывает последний тестовый профиль в этой вкладке.
+    </div>
+  </dialog>
+  <script src="../static/js/prototype.js"></script>
+</body>
+</html>
