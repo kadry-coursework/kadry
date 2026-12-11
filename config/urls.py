@@ -1,3 +1,4 @@
+from django.contrib import admin
 from django.db import OperationalError, connection
 from django.http import JsonResponse
 from django.urls import path
@@ -14,5 +15,6 @@ def health(request):
 
 
 urlpatterns = [
+    path("admin/", admin.site.urls),
     path("health/", health, name="health"),
 ]

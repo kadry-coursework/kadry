@@ -4,3 +4,7 @@
 !manage.py
 !config/
 !config/*.py
+!accounts/
+!accounts/*.py
+!accounts/migrations/
+!accounts/migrations/*.py

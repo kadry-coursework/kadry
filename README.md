@@ -11,8 +11,10 @@
 ```sh
 docker compose up --build -d
 docker compose exec web python manage.py check
+docker compose exec web python manage.py migrate
+docker compose exec web python manage.py createsuperuser
 ```
 
 Эндпоинт http://127.0.0.1:8000/health/ возвращает HTTP 200, когда Django может подключиться к PostgreSQL, и HTTP 503 при недоступности базы. PostgreSQL хранит данные в томе `postgres_data`.
 
-Первые миграции появятся вместе с пользовательской моделью. До этого для проверки подключения достаточно `/health/`.
+После миграций откройте http://127.0.0.1:8000/admin/ и войдите по email и паролю администратора. Команда `createsuperuser` запрашивает email, публичный никнейм и пароль.
