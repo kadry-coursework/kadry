@@ -1,0 +1,18 @@
+from django.db import OperationalError, connection
+from django.http import JsonResponse
+from django.urls import path
+from django.views.decorators.http import require_safe
+
+
+@require_safe
+def health(request):
+    try:
+        connection.ensure_connection()
+    except OperationalError:
+        return JsonResponse({"status": "unavailable"}, status=503)
+    return JsonResponse({"status": "ok"})
+
+
+urlpatterns = [
+    path("health/", health, name="health"),
+]
