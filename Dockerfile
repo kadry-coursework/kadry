@@ -9,6 +9,7 @@ COPY manage.py .
 COPY config/ config/
 COPY accounts/ accounts/
 COPY catalog/ catalog/
+COPY tasks/ tasks/
 COPY templates/ templates/
 COPY static/ static/
 

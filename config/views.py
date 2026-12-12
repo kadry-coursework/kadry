@@ -3,7 +3,7 @@ from django.shortcuts import render
 from catalog.views import public_creator_profiles
 
 from .demo_data import CATEGORIES, CITIES, TASKS
-from .preview_forms import ApplyForm, TaskForm
+from .preview_forms import ApplyForm
 
 
 def _ctx(**extra):
@@ -46,19 +46,11 @@ def task_detail(request, pk):
     return render(request, "tasks/detail.html", _ctx(task=task))
 
 
-def task_create(request):
-    return _form_preview(request, "tasks/create.html", TaskForm)
-
-
 def task_apply(request, pk):
     task = next((t for t in TASKS if t["id"] == pk), None)
     if task is None:
         raise Http404("Задание не найдено")
     return _form_preview(request, "tasks/apply.html", ApplyForm, form_kwargs={"task": task}, task=task)
-
-
-def mine(request):
-    return render(request, "orders/mine.html", _ctx(tasks=TASKS[:2]))
 
 
 def room(request):

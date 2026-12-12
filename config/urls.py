@@ -8,6 +8,7 @@ from django.views.decorators.http import require_safe
 from accounts import views as account_views
 from accounts.forms import LoginForm
 from catalog import views as catalog_views
+from tasks import views as task_views
 
 from . import views
 
@@ -27,7 +28,7 @@ urlpatterns = [
     path("", views.home, name="home"),
     path("dashboard/", views.dashboard, name="dashboard"),
     path("tasks/", views.tasks, name="tasks"),
-    path("tasks/create/", views.task_create, name="task_create"),
+    path("tasks/create/", task_views.task_form, name="task_create"),
     path("tasks/<int:pk>/", views.task_detail, name="task_detail"),
     path("tasks/<int:pk>/apply/", views.task_apply, name="task_apply"),
     path("creators/", catalog_views.creators, name="creators"),
@@ -46,7 +47,7 @@ urlpatterns = [
     path("profile/", catalog_views.profile, name="profile"),
     path("services/new/", catalog_views.service_form, name="service_create"),
     path("services/<int:pk>/edit/", catalog_views.service_form, name="service_edit"),
-    path("mine/", views.mine, name="mine"),
+    path("mine/", task_views.mine, name="mine"),
     path("room/", views.room, name="room"),
     path("messages/", views.messages, name="messages"),
     path("notifications/", views.notifications, name="notifications"),

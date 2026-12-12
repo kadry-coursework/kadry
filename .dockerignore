@@ -16,3 +16,7 @@
 !templates/**
 !static/
 !static/**
+!tasks/
+!tasks/*.py
+!tasks/migrations/
+!tasks/migrations/*.py

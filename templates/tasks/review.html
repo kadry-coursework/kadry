@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Проверка задания{% endblock %}
+{% block content %}
+<section class="view">
+  <h1>Проверьте задание.</h1>
+  <div class="panel stack">
+    <h2>{{ task.title }}</h2>
+    <p>{{ task.category.name }} · {{ task.city }} · {{ task.date|date:"d.m.Y" }}</p>
+    <p>Количество участников: {{ task.count }}</p>
+    <p>Бюджет на работу: {{ task.budget }} ₽</p>
+    {{ task.description|linebreaks }}
+    {% if task.requirements %}{{ task.requirements|linebreaks }}{% endif %}
+    {% if task.reference %}<a href="{{ task.reference }}">Референс ↗</a>{% endif %}
+    <p>Публикация станет доступна после подключения комиссии.</p>
+    <form method="post" action="{% url 'task_create' %}">
+      {% csrf_token %}
+      {% for field in form %}{{ field.as_hidden }}{% endfor %}
+      <button class="outline" type="submit" name="action" value="edit">Вернуться к редактированию</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
