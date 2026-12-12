@@ -4,12 +4,12 @@
 <section class="auth-page">
   <div class="eyebrow">Кадры / личный аккаунт</div>
   <h1>С возвращением.</h1>
-  <p>Вход в творческое пространство.</p>
+  <p>Введите никнейм и пароль.</p>
   <form class="panel stack" method="post" action="{% url 'login' %}" data-submit-form novalidate>
     {% csrf_token %}
     {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
     {% include "includes/form_errors.html" %}
-    {% include "includes/form_field.html" with field=form.username %}
+    {% include "includes/form_field.html" with field=form.nickname %}
     {% include "includes/form_field.html" with field=form.password %}
     <button class="primary" type="submit">Войти</button>
   </form>

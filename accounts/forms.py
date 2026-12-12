@@ -1,16 +1,16 @@
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth import authenticate
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 
 from .models import User
 
 
-class LoginForm(AuthenticationForm):
-    username = forms.EmailField(
-        label="Электронная почта",
-        max_length=254,
-        widget=forms.EmailInput(attrs={"class": "field form-control", "autocomplete": "email"}),
+class LoginForm(forms.Form):
+    nickname = forms.CharField(
+        label="Никнейм",
+        max_length=50,
+        widget=forms.TextInput(attrs={"class": "field form-control", "autocomplete": "username"}),
     )
     password = forms.CharField(
         label="Пароль",
@@ -19,10 +19,24 @@ class LoginForm(AuthenticationForm):
             attrs={"class": "field form-control", "autocomplete": "current-password"}
         ),
     )
-    error_messages = {
-        **AuthenticationForm.error_messages,
-        "invalid_login": "Неверный email или пароль.",
-    }
+
+    def __init__(self, request=None, *args, **kwargs):
+        self.request = request
+        self.user_cache = None
+        super().__init__(*args, **kwargs)
+
+    def clean(self):
+        data = super().clean()
+        nickname = data.get("nickname")
+        password = data.get("password")
+        if nickname is not None and password is not None:
+            self.user_cache = authenticate(self.request, nickname=nickname, password=password)
+            if self.user_cache is None:
+                raise ValidationError("Неверный никнейм или пароль.", code="invalid_login")
+        return data
+
+    def get_user(self):
+        return self.user_cache
 
 
 class RegistrationForm(forms.Form):

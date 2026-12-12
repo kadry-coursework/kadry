@@ -27,7 +27,7 @@ def register(request):
             if not form.errors:
                 raise
         else:
-            messages.success(request, "Аккаунт создан. Войди по email и паролю.")
+            messages.success(request, "Аккаунт создан. Войди по никнейму и паролю.")
             return redirect("login")
 
     return render(request, "users/register.html", {"form": form})
