@@ -12,3 +12,7 @@
 !catalog/*.py
 !catalog/migrations/
 !catalog/migrations/*.py
+!templates/
+!templates/**
+!static/
+!static/**

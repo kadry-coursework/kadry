@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Создать задание{% endblock %}
+{% block content %}
+<a class="backlink" href="{% url 'tasks' %}">← Задания</a>
+<div class="eyebrow">Новое сотрудничество</div>
+<h1 class="page-title">Создать задание.</h1>
+<p class="lede">Опишите идею, бюджет и специалиста, которого ищете.</p>
+<form class="formgrid" method="post" action="{% url 'task_create' %}" data-submit-form novalidate>
+  {% csrf_token %}
+  <div class="stack">
+    {% include "includes/form_errors.html" %}
+    {% include "includes/form_field.html" with field=form.title %}
+    {% include "includes/form_field.html" with field=form.description %}
+    <div class="pair">{% include "includes/form_field.html" with field=form.city %}{% include "includes/form_field.html" with field=form.date %}</div>
+    {% include "includes/form_field.html" with field=form.requirements %}
+    {% include "includes/form_field.html" with field=form.reference %}
+  </div>
+  <aside class="panel stack">
+    <h2>Кого ищем</h2>
+    {% include "includes/form_field.html" with field=form.category %}
+    {% include "includes/form_field.html" with field=form.count %}
+    {% include "includes/form_field.html" with field=form.budget %}
+    <p class="note">Публикационный сбор рассчитывает сервер и показывает отдельно от бюджета до подтверждения публикации.</p>
+    <button class="primary" type="submit">Продолжить</button>
+  </aside>
+</form>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}Мой профиль{% endblock %}
+{% block content %}
+<section class="view">
+  <div class="eyebrow">Личное пространство</div>
+  <h1>Мой профиль.</h1>
+  <p class="lede">Расскажите о себе, чтобы участники проектов могли узнать вашу специализацию и опыт.</p>
+  <div class="formgrid">
+    <form class="panel stack" method="post" action="{% url 'profile' %}" data-submit-form novalidate>
+      <h2>Данные профиля</h2>
+      {% csrf_token %}
+      {% include "includes/form_errors.html" %}
+      {% include "includes/form_field.html" with field=form.display_name %}
+      {% include "includes/form_field.html" with field=form.category %}
+      {% include "includes/form_field.html" with field=form.city %}
+      {% include "includes/form_field.html" with field=form.bio %}
+      <button class="primary" type="submit">Сохранить профиль</button>
+    </form>
+    <aside class="panel">
+      <h2>Услуги и работы</h2>
+      <p>Пока ничего не добавлено.</p>
+      <a class="outline btn-like" href="{% url 'service_create' %}">Добавить услугу ↗</a>
+      <p class="note">Портфолио и услуги появятся здесь после подключения аккаунтов.</p>
+    </aside>
+  </div>
+</section>
+{% endblock %}

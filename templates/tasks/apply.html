@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Отклик на {{ task.title }}{% endblock %}
+{% block content %}
+<a class="backlink" href="{% url 'task_detail' task.id %}">← Карточка задания</a>
+<div class="eyebrow">Новое сотрудничество</div>
+<h1 class="page-title">Откликнуться.</h1>
+<div class="formgrid">
+  <form class="stack" method="post" action="{% url 'task_apply' task.id %}" data-submit-form novalidate>
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% include "includes/form_field.html" with field=form.role %}
+    {% include "includes/form_field.html" with field=form.message %}
+    {% include "includes/form_field.html" with field=form.amount %}
+    <p class="note">Точную стоимость отклика и доступность позиции подтвердит сервер до отправки.</p>
+    <button class="primary" type="submit">Продолжить</button>
+  </form>
+  <aside class="panel"><img class="aside-photo" src="{% static 'img/' %}{{ task.image }}" alt="Референс задания"><h2>{{ task.title }}</h2><p>{{ task.city }} · {{ task.date }}</p></aside>
+</div>
+{% endblock %}

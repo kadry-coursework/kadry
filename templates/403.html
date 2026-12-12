@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Доступ запрещён{% endblock %}
+{% block content %}
+<section class="view error-page">
+  <div class="eyebrow">Ошибка 403</div>
+  <h1>Нет доступа.</h1>
+  <p class="lede">У вас нет прав для просмотра этой страницы или выполнения действия.</p>
+  <a class="outline btn-like" href="{% url 'home' %}">На главную ↗</a>
+</section>
+{% endblock %}
