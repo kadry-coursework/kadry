@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Отклики на {{ task.title }}{% endblock %}
+{% block content %}
+<section class="view">
+  <a class="backlink" href="{% url 'task_detail' task.pk %}">← Карточка задания</a>
+  <h1>Отклики на задание.</h1>
+  <h2>{{ task.title }}</h2>
+  {% for application in applications %}
+    <article id="application-{{ application.pk }}" class="panel stack">
+      <h3><a href="{% url 'creator_detail' application.creator_id %}">@{{ application.creator.user.nickname }}</a></h3>
+      <p>Предлагаемая сумма: {{ application.amount|stringformat:"d" }} ₽</p>
+      {{ application.message|linebreaks }}
+    </article>
+  {% empty %}
+    <p>На это задание пока нет откликов.</p>
+  {% endfor %}
+</section>
+{% endblock %}

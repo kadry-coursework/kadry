@@ -31,6 +31,7 @@ class WalletOperation(models.Model):
     class Kind(models.TextChoices):
         TOP_UP = "top_up", "Демопополнение"
         PUBLICATION = "publication", "Комиссия за публикацию"
+        APPLICATION = "application", "Комиссия за отклик"
         RESET = "reset", "Обнуление администратором"
         ADJUSTMENT = "adjustment", "Изменение администратором"
 
@@ -39,6 +40,10 @@ class WalletOperation(models.Model):
         "tasks.Task", on_delete=models.PROTECT, null=True, blank=True,
         related_name="publication_payment",
         verbose_name="Задание",
+    )
+    application = models.OneToOneField(
+        "tasks.TaskApplication", on_delete=models.PROTECT, null=True, blank=True,
+        related_name="payment", verbose_name="Отклик",
     )
     kind = models.CharField("Операция", max_length=20, choices=Kind.choices)
     performed_by = models.ForeignKey(
@@ -60,10 +65,11 @@ class WalletOperation(models.Model):
             ),
             models.CheckConstraint(
                 condition=(
-                    models.Q(kind="top_up", task__isnull=True, amount__gt=0)
-                    | models.Q(kind="publication", task__isnull=False, amount__gte=0)
-                    | models.Q(kind="reset", task__isnull=True, amount__gt=0, performed_by__isnull=False)
-                    | (models.Q(kind="adjustment", task__isnull=True, performed_by__isnull=False)
+                    models.Q(kind="top_up", task__isnull=True, application__isnull=True, amount__gt=0)
+                    | models.Q(kind="publication", task__isnull=False, application__isnull=True, amount__gte=0)
+                    | models.Q(kind="application", task__isnull=True, application__isnull=False, amount__gt=0)
+                    | models.Q(kind="reset", task__isnull=True, application__isnull=True, amount__gt=0, performed_by__isnull=False)
+                    | (models.Q(kind="adjustment", task__isnull=True, application__isnull=True, performed_by__isnull=False)
                        & ~models.Q(amount=0))
                 ),
                 name="wallet_operation_valid_amount_and_task",

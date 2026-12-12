@@ -21,7 +21,10 @@
         <a href="{% url 'dashboard' %}" {% if current == 'dashboard' %}aria-current="page"{% endif %}>Моё пространство</a>
         <a href="{% url 'mine' %}" {% if current == 'mine' or current == 'room' %}aria-current="page"{% endif %}>Мои задания</a>
         <a href="{% url 'messages' %}" {% if current == 'messages' %}aria-current="page"{% endif %}>Сообщения</a>
-        <a href="{% url 'notifications' %}" {% if current == 'notifications' %}aria-current="page"{% endif %}>Уведомления</a>
+        <a href="{% url 'notifications' %}" {% if current == 'notifications' %}aria-current="page"{% endif %}>
+          Уведомления
+          {% if unread_application_count %}<span class="badge bg-red-lt" aria-label="Непрочитанных: {{ unread_application_count }}">{{ unread_application_count }}</span>{% endif %}
+        </a>
         <a href="{% url 'profile' %}" {% if current == 'profile' or current == 'service_create' or current == 'service_edit' %}aria-current="page"{% endif %}>Профиль: {{ user.nickname }}</a>
         <form method="post" action="{% url 'logout' %}" class="nav-logout">{% csrf_token %}<button type="submit">Выйти</button></form>
       {% else %}

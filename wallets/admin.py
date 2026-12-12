@@ -6,7 +6,7 @@ from .services import adjust_wallet_balance
 
 class WalletOperationInline(admin.TabularInline):
     model = WalletOperation
-    fields = readonly_fields = ("created_at", "kind", "amount", "task", "performed_by")
+    fields = readonly_fields = ("created_at", "kind", "amount", "task", "application", "performed_by")
     ordering = ("-created_at", "-pk")
     extra = 0
 

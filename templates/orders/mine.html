@@ -30,7 +30,17 @@
   </section>
   <section id="participating" class="section">
     <h2>Участвую</h2>
-    <p>Пока нет откликов. <a href="{% url 'tasks' %}">Найти задание ↗</a></p>
+    <div class="demo-cards">
+      {% for application in applications %}
+        <article class="panel">
+          <h3><a href="{% url 'task_detail' application.task_id %}">{{ application.task.title }}</a></h3>
+          <p>Предлагаемая сумма: {{ application.amount|stringformat:"d" }} ₽</p>
+          <p>Отклик отправлен {{ application.created_at|date:"d.m.Y" }}</p>
+        </article>
+      {% empty %}
+        <p>Пока нет откликов. <a href="{% url 'tasks' %}">Найти задание ↗</a></p>
+      {% endfor %}
+    </div>
   </section>
 </section>
 {% endblock %}

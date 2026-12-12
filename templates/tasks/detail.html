@@ -24,8 +24,11 @@
     <h2>Кого ищем</h2>
     <p>{{ task.category.name }} · {{ task.count }} место</p>
     <p class="money">{{ task.budget_max|stringformat:"d" }} ₽</p>
-    <a class="primary btn-like" href="{% url 'task_apply' task.pk %}">Откликнуться</a>
-    <p class="note">Отправка откликов пока недоступна.</p>
+    {% if user.pk == task.author_id %}
+      <a class="primary btn-like" href="{% url 'task_applications' task.pk %}">Посмотреть отклики</a>
+    {% else %}
+      <a class="primary btn-like" href="{% url 'task_apply' task.pk %}">Откликнуться</a>
+    {% endif %}
   </aside>
 </div>
 {% endblock %}

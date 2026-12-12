@@ -14,7 +14,7 @@ from wallets.services import balance_for
 
 from .continuations import forget_review, get_review, remember_review
 from .forms import PublicationForm, TaskForm
-from .models import Task
+from .models import Task, TaskApplication
 from .services import publication_fee, publish_task
 
 
@@ -56,7 +56,10 @@ def task_detail(request, pk):
 @login_required(login_url="login")
 @require_safe
 def mine(request):
-    return render(request, "orders/mine.html", {"tasks": published_tasks().filter(author=request.user)})
+    return render(request, "orders/mine.html", {
+        "tasks": published_tasks().filter(author=request.user),
+        "applications": TaskApplication.objects.filter(creator__user=request.user).select_related("task"),
+    })
 
 
 def _review(request, form, publication_key, error=""):

@@ -8,6 +8,7 @@ from django.views.decorators.http import require_safe
 from accounts import views as account_views
 from accounts.forms import LoginForm
 from catalog import views as catalog_views
+from tasks import application_views, notification_views
 from tasks import views as task_views
 from wallets import views as wallet_views
 
@@ -38,7 +39,10 @@ urlpatterns = [
         name="wallet_top_up_for_task",
     ),
     path("tasks/<int:pk>/", task_views.task_detail, name="task_detail"),
-    path("tasks/<int:pk>/apply/", views.task_apply, name="task_apply"),
+    path("tasks/<int:pk>/apply/", application_views.apply, name="task_apply"),
+    path("tasks/<int:pk>/apply/<uuid:review_key>/", application_views.resume_application, name="task_apply_resume"),
+    path("tasks/<int:pk>/applications/", application_views.received_applications, name="task_applications"),
+    path("wallet/top-up/application/<int:pk>/<uuid:review_key>/", wallet_views.top_up_view, name="wallet_top_up_for_application"),
     path("creators/", catalog_views.creators, name="creators"),
     path("creators/<int:pk>/", catalog_views.creator_detail, name="creator_detail"),
     path(
@@ -58,6 +62,7 @@ urlpatterns = [
     path("mine/", task_views.mine, name="mine"),
     path("room/", views.room, name="room"),
     path("messages/", views.messages, name="messages"),
-    path("notifications/", views.notifications, name="notifications"),
+    path("notifications/", notification_views.notifications, name="notifications"),
+    path("notifications/<int:pk>/open/", notification_views.open_notification, name="notification_open"),
     path("prototype/", views.prototype, name="prototype"),
 ]

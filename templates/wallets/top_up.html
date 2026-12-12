@@ -14,7 +14,7 @@
       {% include "includes/form_field.html" with field=form.top_up_amount %}
       <button class="primary" type="submit">Пополнить демобаланс</button>
     </form>
-    <a class="backlink" href="{{ return_url }}">{% if for_task %}← Вернуться к проверке задания{% else %}← Мой профиль{% endif %}</a>
+    <a class="backlink" href="{{ return_url }}">← {{ return_label }}</a>
   </div>
 </section>
 {% endblock %}

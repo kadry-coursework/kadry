@@ -1,8 +1,17 @@
 document.querySelectorAll("form[data-submit-form]").forEach((form) => {
-  form.addEventListener("submit", () => {
-    const button = form.querySelector('button[type="submit"]');
+  form.addEventListener("submit", (event) => {
+    if (form.dataset.submitting) {
+      event.preventDefault();
+      return;
+    }
+
+    const button = event.submitter;
     if (!button || button.disabled) return;
-    button.disabled = true;
+
+    form.dataset.submitting = "true";
+    // A named submit button must stay enabled so its value is sent with the form.
+    if (!button.name) button.disabled = true;
+
     button.setAttribute("aria-busy", "true");
     button.dataset.originalText = button.textContent;
     button.textContent = "Отправляем…";
@@ -10,7 +19,10 @@ document.querySelectorAll("form[data-submit-form]").forEach((form) => {
 });
 
 window.addEventListener("pageshow", () => {
-  document.querySelectorAll('form[data-submit-form] button[type="submit"][data-original-text]').forEach((button) => {
+  document.querySelectorAll("form[data-submit-form][data-submitting]").forEach((form) => {
+    delete form.dataset.submitting;
+    const button = form.querySelector('button[type="submit"][data-original-text]');
+    if (!button) return;
     button.disabled = false;
     button.removeAttribute("aria-busy");
     button.textContent = button.dataset.originalText;

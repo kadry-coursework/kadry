@@ -46,3 +46,32 @@ class TaskForm(forms.ModelForm):
 
 class PublicationForm(forms.Form):
     publication_key = forms.UUIDField(widget=forms.HiddenInput)
+
+
+class ApplyForm(forms.Form):
+    role = forms.CharField(label="Специальность", disabled=True, widget=forms.TextInput(attrs=TEXT))
+    message = forms.CharField(
+        label="Сообщение организатору",
+        widget=forms.Textarea(attrs={**TEXT, "rows": 5}),
+    )
+    amount = forms.IntegerField(
+        label="Предлагаемая сумма, ₽",
+        min_value=0,
+        max_value=9_999_999_999,
+        widget=forms.NumberInput(attrs={**TEXT, "step": "1"}),
+    )
+
+    def __init__(self, *args, task, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.task = task
+        self.initial["role"] = task.category.name
+
+    def clean_amount(self):
+        amount = self.cleaned_data["amount"]
+        if not self.task.budget_min <= amount <= self.task.budget_max:
+            raise forms.ValidationError("Укажите сумму в пределах бюджета задания.")
+        return amount
+
+
+class ApplicationConfirmationForm(forms.Form):
+    review_key = forms.UUIDField(widget=forms.HiddenInput)

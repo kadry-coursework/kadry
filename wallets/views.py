@@ -8,7 +8,7 @@ from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods
 
-from tasks.continuations import get_review
+from tasks.continuations import get_application_review, get_review
 
 from .forms import TopUpForm
 from .services import balance_for, top_up
@@ -16,13 +16,20 @@ from .services import balance_for, top_up
 
 @login_required(login_url="login")
 @require_http_methods(["GET", "HEAD", "POST"])
-def top_up_view(request, publication_key=None):
-    if publication_key is None:
+def top_up_view(request, publication_key=None, pk=None, review_key=None):
+    if review_key is not None:
+        if get_application_review(request.session, review_key, pk) is None:
+            raise Http404("Проверка отклика недоступна.")
+        return_url = reverse("task_apply_resume", kwargs={"pk": pk, "review_key": review_key})
+        return_label = "Вернуться к проверке отклика"
+    elif publication_key is None:
         return_url = reverse("profile")
+        return_label = "Мой профиль"
     else:
         if get_review(request.session, publication_key) is None:
             raise Http404("Проверка задания недоступна.")
         return_url = reverse("task_resume", kwargs={"publication_key": publication_key})
+        return_label = "Вернуться к проверке задания"
 
     form = TopUpForm(
         request.POST if request.method == "POST" else None,
@@ -45,5 +52,5 @@ def top_up_view(request, publication_key=None):
         "form": form,
         "balance": balance_for(request.user),
         "return_url": return_url,
-        "for_task": publication_key is not None,
+        "return_label": return_label,
     })
