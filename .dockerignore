@@ -8,3 +8,7 @@
 !accounts/*.py
 !accounts/migrations/
 !accounts/migrations/*.py
+!catalog/
+!catalog/*.py
+!catalog/migrations/
+!catalog/migrations/*.py
