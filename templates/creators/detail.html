@@ -1,23 +1,41 @@
 {% extends "base.html" %}
-{% block title %}{{ creator.user.nickname }}{% endblock %}
+{% block title %}{{ creator.user.get_full_name|default:creator.user.nickname }}{% endblock %}
 {% block content %}
-<div class="crumb"><a href="{% url 'creators' %}">← Все креаторы</a></div>
-<section class="section">
-  <h1>@{{ creator.user.nickname }}</h1>
-  <p>{{ creator.category.name }}{% if creator.city %} · {{ creator.city }}{% endif %}</p>
-  {% if creator.description %}{{ creator.description|linebreaks }}{% endif %}
-</section>
-<section class="section" id="services">
-  <h2>Услуги</h2>
-  {% for service in services %}
-    <div class="service">
-      <strong>{{ service.title }}</strong>
-      <span class="money">{{ service.min_hourly_rate }}–{{ service.max_hourly_rate }} ₽/ч</span>
-      {% if service.description %}<p>{{ service.description }}</p>{% endif %}
-      {% if service.terms %}<p>{{ service.terms }}</p>{% endif %}
-    </div>
-  {% empty %}
-    <p>Услуг пока нет.</p>
-  {% endfor %}
-</section>
+<div class="crumb"><a href="{% url 'creators' %}">← Все креаторы</a> / {{ creator.user.get_full_name|default:creator.user.nickname }}</div>
+<div class="profilehero">
+  <div>
+    <div class="eyebrow">Креатор</div>
+    <h1>{{ creator.user.get_full_name|default:creator.user.nickname }}</h1>
+    <div class="profileid">@{{ creator.user.nickname }}</div>
+    <div class="profileheadmeta">{{ creator.category.name }}{% if creator.city %} · {{ creator.city }}{% endif %}</div>
+    {% if creator.description %}{{ creator.description|linebreaks }}{% endif %}
+    <a class="primary btn-like" href="{% url 'task_create' %}">+ Создать задание</a>
+  </div>
+</div>
+<nav class="profiletabs" aria-label="Разделы профиля">
+  <a href="#portfolio">Портфолио</a>
+  <a href="#services">Услуги</a>
+  <a href="#reviews">Отзывы</a>
+</nav>
+<div class="profilebody">
+  <div>
+    <section class="section" id="portfolio"><h2>Портфолио</h2><p>Работ пока нет.</p></section>
+    <section class="section" id="reviews"><h2>Отзывы</h2><p>Отзывов пока нет.</p></section>
+  </div>
+  <aside class="rolebox" id="services">
+    <div class="eyebrow">Условия сотрудничества</div>
+    <h2>Услуги</h2>
+    {% for service in services %}
+      <div class="service">
+        <strong>{{ service.title }}</strong>
+        <span class="money">{% with low=service.min_hourly_rate|stringformat:"d" high=service.max_hourly_rate|stringformat:"d" %}{{ low }}{% if low != high %}–{{ high }}{% endif %}{% endwith %} ₽/ч</span>
+        {% if service.description %}<p>{{ service.description }}</p>{% endif %}
+        </div>
+    {% empty %}
+      <p>Услуг пока нет.</p>
+    {% endfor %}
+    <a class="primary btn-like" href="{% url 'task_create' %}">Создать задание</a>
+    <p class="note">Кнопка не бронирует креатора.</p>
+  </aside>
+</div>
 {% endblock %}

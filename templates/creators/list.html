@@ -2,11 +2,11 @@
 {% block title %}Креаторы{% endblock %}
 {% block content %}
 <div class="intro">
-  <h1>Креаторы<span class="accent">.</span></h1>
-  <p>Найдите специалиста по категории и городу.</p>
+  <div><div class="eyebrow">Кадры / творческое сообщество</div><h1>Креаторы<span class="accent">.</span></h1></div>
+  <p>Знакомьтесь с работами, открывайте новые имена и собирайте свою команду.</p>
 </div>
 <form class="filters" method="get" action="{% url 'creators' %}">
-  <input class="field form-control" name="q" value="{{ query }}" placeholder="Поиск по никнейму" aria-label="Поиск по никнейму">
+  <input class="field form-control" name="q" value="{{ query }}" placeholder="Имя или никнейм" aria-label="Поиск креаторов">
   <select class="field form-select" name="category" aria-label="Специальность">
     <option value="">Все специальности</option>
     {% for category in categories %}
@@ -22,14 +22,15 @@
   <button class="outline" type="submit">Найти</button>
   <a class="reset" href="{% url 'creators' %}">Сбросить</a>
 </form>
-<div class="results">Найдено креаторов: {{ creators|length }}</div>
+<div class="results"><span>Найдено креаторов: {{ creators|length }}</span><a href="{% url 'task_create' %}">+ Создать задание ↗</a></div>
 <div class="grid">
   {% for creator in creators %}
     <a class="task" href="{% url 'creator_detail' creator.pk %}">
       <div class="meta"><span>{{ creator.category.name }}{% if creator.city %} · {{ creator.city }}{% endif %}</span></div>
-      <h2>@{{ creator.user.nickname }}</h2>
+      <h2>{{ creator.user.get_full_name|default:creator.user.nickname }}</h2>
+      <p class="profileid">@{{ creator.user.nickname }}</p>
       <div class="cardfoot">
-        <span class="money">{% if creator.starting_rate != None %}от {{ creator.starting_rate }} ₽/ч{% else %}Услуги пока не добавлены{% endif %}</span>
+        <span class="money">{% if creator.starting_rate != None %}от {{ creator.starting_rate|stringformat:"d" }} ₽/ч{% else %}Услуги пока не добавлены{% endif %}</span>
         <span class="arrow">↗</span>
       </div>
     </a>

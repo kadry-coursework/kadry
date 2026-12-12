@@ -2,12 +2,14 @@
 {% block title %}Мой профиль{% endblock %}
 {% block content %}
 <section class="view">
+  <div class="eyebrow">Личное пространство</div>
   <h1>Мой профиль.</h1>
   <p>@{{ user.nickname }} · {{ user.get_account_type_display }}</p>
   {% if form %}
+    <p class="lede">Расскажите о себе, чтобы участники проектов могли узнать вашу специализацию и опыт.</p>
     <div class="formgrid">
       <form class="panel stack" method="post" action="{% url 'profile' %}" data-submit-form novalidate>
-        <h2>Профиль креатора</h2>
+        <h2>Данные профиля</h2>
         {% csrf_token %}
         {% include "includes/form_errors.html" %}
         {% include "includes/form_field.html" with field=form.category %}
@@ -16,7 +18,7 @@
         <button class="primary" type="submit">Сохранить профиль</button>
       </form>
       <aside class="panel stack">
-        <h2>Мои услуги</h2>
+        <h2>Услуги и работы</h2>
         {% if creator %}
           <a class="outline btn-like" href="{% url 'creator_detail' creator.pk %}">Публичный профиль ↗</a>
           {% for service in services %}

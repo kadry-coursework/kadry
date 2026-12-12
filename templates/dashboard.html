@@ -5,7 +5,7 @@
   <div class="dash-intro"><div><div class="eyebrow">Ваше пространство</div><h1>Добро пожаловать.</h1></div><a class="dash-user" href="{% url 'profile' %}">Мой профиль ↗</a></div>
   <a class="dash-mine" href="{% url 'mine' %}"><div class="dash-mine-copy"><span class="eyebrow">Работа над идеями</span><strong>Мои задания.</strong><small>Проекты, отклики и команда</small></div><div class="dash-mine-image"><img src="{% static 'img/asset-28.jpeg' %}" alt="Модная съёмка"><span class="dash-mine-arrow">↗</span></div></a>
   <section class="dash-section">
-    <div class="dash-heading"><h2>Креаторы.</h2><a href="{% url 'creators' %}">Все креаторы ↗</a></div>
+    <div class="dash-heading"><h2>Рекомендуем креаторов.</h2><div class="dash-links"><a href="{% url 'creators' %}">Все креаторы ↗</a></div></div>
     <div class="dash-recs">
       {% for creator in creators %}
         <a class="dash-card" href="{% url 'creator_detail' creator.pk %}">
@@ -23,4 +23,3 @@
   <section class="dash-section"><div class="dash-heading"><h2>Новые возможности.</h2><a href="{% url 'tasks' %}">Все задания ↗</a></div><div class="dash-cases">{% for task in tasks %}<a class="dash-case" href="{% url 'task_detail' task.id %}"><img src="{% static 'img/' %}{{ task.image }}" alt="Референс задания"><div class="dash-card-copy"><h3>{{ task.title }}</h3><p>{{ task.city }} · {{ task.date }}</p></div></a>{% endfor %}</div></section>
 </section>
 {% endblock %}
-

@@ -18,20 +18,41 @@ class CreatorProfileForm(forms.ModelForm):
 
 
 class ServiceForm(forms.ModelForm):
+    min_hourly_rate = forms.IntegerField(
+        label="Ставка от, ₽/ч",
+        min_value=0,
+        max_value=99_999_999,
+        widget=forms.NumberInput(attrs={**TEXT, "step": "1"}),
+    )
+    max_hourly_rate = forms.IntegerField(
+        label="Ставка до, ₽/ч",
+        min_value=0,
+        max_value=99_999_999,
+        widget=forms.NumberInput(attrs={**TEXT, "step": "1"}),
+    )
+
     class Meta:
         model = Service
-        fields = ("title", "description", "min_hourly_rate", "max_hourly_rate", "terms", "is_active")
+        fields = ("title", "description", "min_hourly_rate", "max_hourly_rate", "is_active")
+        labels = {"title": "Название услуги", "is_active": "Активна"}
         widgets = {
             "title": forms.TextInput(attrs=TEXT),
-            "description": forms.Textarea(attrs={**TEXT, "rows": 4}),
-            "min_hourly_rate": forms.NumberInput(attrs={**TEXT, "min": "0", "step": "0.01"}),
-            "max_hourly_rate": forms.NumberInput(attrs={**TEXT, "min": "0", "step": "0.01"}),
-            "terms": forms.Textarea(attrs={**TEXT, "rows": 3}),
-            "is_active": forms.CheckboxInput(attrs={"class": "form-check-input"}),
+            "description": forms.Textarea(attrs={**TEXT, "rows": 5}),
+            "is_active": forms.CheckboxInput(attrs={"class": "form-check-input", "role": "switch"}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        if self.instance.pk:
+            for field in ("min_hourly_rate", "max_hourly_rate"):
+                self.initial[field] = int(getattr(self.instance, field))
 
     def clean(self):
         data = super().clean()
+        if self.instance.pk:
+            for field in ("min_hourly_rate", "max_hourly_rate"):
+                if field in data and field not in self.changed_data:
+                    data[field] = getattr(self.instance, field)
         minimum = data.get("min_hourly_rate")
         maximum = data.get("max_hourly_rate")
         if minimum is not None and maximum is not None and minimum > maximum:

@@ -64,7 +64,6 @@ class Service(models.Model):
         decimal_places=2,
         validators=[MinValueValidator(Decimal("0"))],
     )
-    terms = models.TextField("Условия", blank=True)
     is_active = models.BooleanField("Активна", default=True)
 
     def __str__(self):

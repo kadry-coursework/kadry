@@ -1,7 +1,8 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Min, Q
+from django.db.models import Min, Q, Value
+from django.db.models.functions import Concat
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
@@ -27,7 +28,9 @@ def creators(request):
     public_profiles = public_creator_profiles()
     profiles = public_profiles
     if query:
-        profiles = profiles.filter(user__nickname__icontains=query)
+        profiles = profiles.alias(
+            full_name=Concat("user__first_name", Value(" "), "user__last_name"),
+        ).filter(Q(user__nickname__icontains=query) | Q(full_name__icontains=query))
     if category:
         profiles = profiles.filter(category__code=category)
     if city:
@@ -98,8 +101,16 @@ def service_form(request, pk=None):
     form = ServiceForm(request.POST if request.method == "POST" else None, instance=service)
     if request.method == "POST" and form.is_valid():
         entry = form.save(commit=False)
-        entry.profile = creator
-        entry.save()
+        changed_fields = set(form.changed_data)
+        rate_fields = {"min_hourly_rate", "max_hourly_rate"}
+        if changed_fields & rate_fields:
+            changed_fields.update(rate_fields)
+
+        if service is None:
+            entry.profile = creator
+            entry.save()
+        else:
+            entry.save(update_fields=changed_fields)
         messages.success(request, "Услуга сохранена.")
         return redirect("profile")
 
