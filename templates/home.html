@@ -30,7 +30,19 @@
   </div>
   <section class="landing-people" aria-labelledby="landing-people-title">
     <div class="landing-titleline"><h2 id="landing-people-title">Люди, с которыми<br>можно создавать</h2><a href="{% url 'creators' %}">Все специалисты ↗</a></div>
-    <div class="landing-people-grid">{% for creator in creators %}<a href="{% url 'creator_detail' creator.id %}"><img src="{% static 'img/' %}{{ creator.image }}" alt="Работа из демонстрационного портфолио" loading="lazy"><div><strong>{{ creator.name }}</strong><small>{{ creator.category }} · {{ creator.city }}</small><span aria-hidden="true">→</span></div></a>{% endfor %}</div>
+    <div class="landing-people-grid">
+      {% for creator in creators %}
+        <a href="{% url 'creator_detail' creator.pk %}">
+          <div>
+            <strong>@{{ creator.user.nickname }}</strong>
+            <small>{{ creator.category.name }}{% if creator.city %} · {{ creator.city }}{% endif %}</small>
+            <span aria-hidden="true">→</span>
+          </div>
+        </a>
+      {% empty %}
+        <p>Профилей креаторов пока нет.</p>
+      {% endfor %}
+    </div>
   </section>
   <section class="landing-how" aria-labelledby="landing-how-title">
     <h2 id="landing-how-title">Как это работает</h2>

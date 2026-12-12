@@ -1,10 +1,9 @@
-from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import render
-from .demo_data import TASKS, CREATORS, CATEGORIES, CITIES
-from .preview_forms import (
-    ApplyForm, ProfileForm, ServiceForm, TaskForm,
-)
+from catalog.views import public_creator_profiles
+
+from .demo_data import CATEGORIES, CITIES, TASKS
+from .preview_forms import ApplyForm, TaskForm
 
 
 def _ctx(**extra):
@@ -20,11 +19,14 @@ def _form_preview(request, template_name, form_class, form_kwargs=None, **extra)
 
 
 def home(request):
-    return render(request, "home.html", _ctx(creators=CREATORS[:4], page_class="landing-page"))
+    return render(request, "home.html", {
+        "creators": public_creator_profiles().order_by("-pk")[:4],
+        "page_class": "landing-page",
+    })
 
 
 def dashboard(request):
-    return render(request, "dashboard.html", _ctx(creators=CREATORS[:3], tasks=TASKS[:2], page_class="home-page"))
+    return render(request, "dashboard.html", _ctx(creators=public_creator_profiles().order_by("-pk")[:3], tasks=TASKS[:2], page_class="home-page"))
 
 
 def tasks(request):
@@ -53,33 +55,6 @@ def task_apply(request, pk):
     if task is None:
         raise Http404("Задание не найдено")
     return _form_preview(request, "tasks/apply.html", ApplyForm, form_kwargs={"task": task}, task=task)
-
-
-def creators(request):
-    query = request.GET.get("q", "").strip()
-    category = request.GET.get("category", "")
-    city = request.GET.get("city", "")
-    items = [c for c in CREATORS if (not query or query.casefold() in (c["name"] + " " + c["nick"]).casefold())
-             and (not category or c["category"] == category)
-             and (not city or c["city"] == city)]
-    return render(request, "creators/list.html", _ctx(creators=items, query=query, selected_category=category, selected_city=city))
-
-
-def creator_detail(request, pk):
-    creator = next((c for c in CREATORS if c["id"] == pk), None)
-    if creator is None:
-        raise Http404("Креатор не найден")
-    return render(request, "creators/detail.html", _ctx(creator=creator))
-
-
-@login_required(login_url="login")
-def profile(request):
-    initial = {"display_name": request.user.get_full_name() or request.user.nickname}
-    return _form_preview(request, "users/profile.html", ProfileForm, form_kwargs={"initial": initial})
-
-
-def service_create(request):
-    return _form_preview(request, "users/service_form.html", ServiceForm)
 
 
 def mine(request):

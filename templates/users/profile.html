@@ -2,26 +2,44 @@
 {% block title %}Мой профиль{% endblock %}
 {% block content %}
 <section class="view">
-  <div class="eyebrow">Личное пространство</div>
   <h1>Мой профиль.</h1>
-  <p class="lede">Расскажите о себе, чтобы участники проектов могли узнать вашу специализацию и опыт.</p>
-  <div class="formgrid">
-    <form class="panel stack" method="post" action="{% url 'profile' %}" data-submit-form novalidate>
-      <h2>Данные профиля</h2>
-      {% csrf_token %}
-      {% include "includes/form_errors.html" %}
-      {% include "includes/form_field.html" with field=form.display_name %}
-      {% include "includes/form_field.html" with field=form.category %}
-      {% include "includes/form_field.html" with field=form.city %}
-      {% include "includes/form_field.html" with field=form.bio %}
-      <button class="primary" type="submit">Сохранить профиль</button>
-    </form>
-    <aside class="panel">
-      <h2>Услуги и работы</h2>
-      <p>Пока ничего не добавлено.</p>
-      <a class="outline btn-like" href="{% url 'service_create' %}">Добавить услугу ↗</a>
-      <p class="note">Портфолио и услуги появятся здесь после подключения аккаунтов.</p>
-    </aside>
-  </div>
+  <p>@{{ user.nickname }} · {{ user.get_account_type_display }}</p>
+  {% if form %}
+    <div class="formgrid">
+      <form class="panel stack" method="post" action="{% url 'profile' %}" data-submit-form novalidate>
+        <h2>Профиль креатора</h2>
+        {% csrf_token %}
+        {% include "includes/form_errors.html" %}
+        {% include "includes/form_field.html" with field=form.category %}
+        {% include "includes/form_field.html" with field=form.city %}
+        {% include "includes/form_field.html" with field=form.description %}
+        <button class="primary" type="submit">Сохранить профиль</button>
+      </form>
+      <aside class="panel stack">
+        <h2>Мои услуги</h2>
+        {% if creator %}
+          <a class="outline btn-like" href="{% url 'creator_detail' creator.pk %}">Публичный профиль ↗</a>
+          {% for service in services %}
+            <div class="service">
+              <strong>{{ service.title }}</strong>
+              {% if not service.is_active %}<span class="note">Скрыта</span>{% endif %}
+              <a href="{% url 'service_edit' service.pk %}">Редактировать</a>
+            </div>
+          {% empty %}
+            <p>Услуг пока нет.</p>
+          {% endfor %}
+          <a class="outline btn-like" href="{% url 'service_create' %}">Добавить услугу ↗</a>
+        {% else %}
+          <p>Сохраните профиль, чтобы добавить услугу.</p>
+        {% endif %}
+      </aside>
+    </div>
+  {% else %}
+    <div class="panel">
+      <h2>Аккаунт заказчика</h2>
+      <p>{{ user.email }}</p>
+      <a class="outline btn-like" href="{% url 'creators' %}">Открыть каталог креаторов ↗</a>
+    </div>
+  {% endif %}
 </section>
 {% endblock %}

@@ -13,21 +13,6 @@ TEXT = {"class": "field form-control"}
 SELECT = {"class": "field form-select"}
 
 
-class ProfileForm(forms.Form):
-    display_name = forms.CharField(label="Имя или название", max_length=100, widget=forms.TextInput(attrs=TEXT))
-    category = forms.ChoiceField(label="Специальность", choices=[("", "Выберите специальность"), *[(c, c) for c in CATEGORIES]],
-                                 required=False, widget=forms.Select(attrs=SELECT))
-    city = forms.CharField(label="Город", max_length=100, widget=forms.TextInput(attrs=TEXT))
-    bio = forms.CharField(label="О себе", widget=forms.Textarea(attrs={**TEXT, "rows": 5}))
-
-
-class ServiceForm(forms.Form):
-    title = forms.CharField(label="Название услуги", max_length=100, widget=forms.TextInput(attrs=TEXT))
-    description = forms.CharField(label="Описание", widget=forms.Textarea(attrs={**TEXT, "rows": 5}))
-    price = forms.DecimalField(label="Стоимость, ₽", min_value=0, max_digits=12, decimal_places=2,
-                               widget=forms.NumberInput(attrs={**TEXT, "min": "0", "step": "0.01"}))
-
-
 class TaskForm(forms.Form):
     title = forms.CharField(label="Название задания", max_length=100, widget=forms.TextInput(attrs=TEXT))
     description = forms.CharField(label="Описание идеи", widget=forms.Textarea(attrs={**TEXT, "rows": 5}))
