@@ -5,6 +5,10 @@
   <div class="eyebrow">Личное пространство</div>
   <h1>Мой профиль.</h1>
   <p>@{{ user.nickname }} · {{ user.get_account_type_display }}</p>
+  <div class="panel">
+    <p>Демобаланс: <strong>{{ balance|floatformat:"-2" }} ₽</strong></p>
+    <a class="outline btn-like" href="{% url 'wallet_top_up' %}">Пополнить демобаланс ↗</a>
+  </div>
   {% if form %}
     <p class="lede">Расскажите о себе, чтобы участники проектов могли узнать вашу специализацию и опыт.</p>
     <div class="formgrid">

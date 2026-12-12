@@ -1,6 +1,7 @@
-from django.http import Http404
-from django.shortcuts import render
+from django.contrib.auth.decorators import login_required
+from django.shortcuts import get_object_or_404, render
 from catalog.views import public_creator_profiles
+from tasks.views import published_tasks
 
 from .demo_data import CATEGORIES, CITIES, TASKS
 from .preview_forms import ApplyForm
@@ -26,31 +27,16 @@ def home(request):
 
 
 def dashboard(request):
-    return render(request, "dashboard.html", _ctx(creators=public_creator_profiles().order_by("-pk")[:3], tasks=TASKS[:2], page_class="home-page"))
+    return render(request, "dashboard.html", {"creators": public_creator_profiles().order_by("-pk")[:3], "tasks": published_tasks()[:2], "page_class": "home-page"})
 
 
-def tasks(request):
-    query = request.GET.get("q", "").strip()
-    category = request.GET.get("category", "")
-    city = request.GET.get("city", "")
-    items = [t for t in TASKS if (not query or query.casefold() in (t["title"] + " " + t["description"]).casefold())
-             and (not category or any(r[0] == category for r in t["roles"]))
-             and (not city or t["city"] == city)]
-    return render(request, "tasks/list.html", _ctx(tasks=items, query=query, selected_category=category, selected_city=city))
-
-
-def task_detail(request, pk):
-    task = next((t for t in TASKS if t["id"] == pk), None)
-    if task is None:
-        raise Http404("Задание не найдено")
-    return render(request, "tasks/detail.html", _ctx(task=task))
-
-
+@login_required(login_url="login")
 def task_apply(request, pk):
-    task = next((t for t in TASKS if t["id"] == pk), None)
-    if task is None:
-        raise Http404("Задание не найдено")
-    return _form_preview(request, "tasks/apply.html", ApplyForm, form_kwargs={"task": task}, task=task)
+    task = get_object_or_404(published_tasks(), pk=pk)
+    positions = {"roles": [(task.category.name, task.count)]}
+    return _form_preview(
+        request, "tasks/apply.html", ApplyForm, form_kwargs={"task": positions}, task=task,
+    )
 
 
 def room(request):
@@ -67,4 +53,3 @@ def notifications(request):
 
 def prototype(request):
     return render(request, "prototype.html")
-

@@ -22,6 +22,7 @@ INSTALLED_APPS = [
     "accounts",
     "catalog",
     "tasks",
+    "wallets",
 ]
 
 MIDDLEWARE = [

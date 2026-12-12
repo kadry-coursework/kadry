@@ -20,6 +20,6 @@
       {% endfor %}
     </div>
   </section>
-  <section class="dash-section"><div class="dash-heading"><h2>Новые возможности.</h2><a href="{% url 'tasks' %}">Все задания ↗</a></div><div class="dash-cases">{% for task in tasks %}<a class="dash-case" href="{% url 'task_detail' task.id %}"><img src="{% static 'img/' %}{{ task.image }}" alt="Референс задания"><div class="dash-card-copy"><h3>{{ task.title }}</h3><p>{{ task.city }} · {{ task.date }}</p></div></a>{% endfor %}</div></section>
+  <section class="dash-section"><div class="dash-heading"><h2>Новые возможности.</h2><a href="{% url 'tasks' %}">Все задания ↗</a></div><div class="dash-cases">{% for task in tasks %}<a class="dash-case" href="{% url 'task_detail' task.id %}"><div class="dash-card-copy"><h3>{{ task.title }}</h3><p>{{ task.city }} · {{ task.deadline|date:"d.m.Y" }}</p></div></a>{% endfor %}</div></section>
 </section>
 {% endblock %}

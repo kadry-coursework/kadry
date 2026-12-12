@@ -43,3 +43,6 @@ class TaskForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["category"].empty_label = "Выберите"
+
+class PublicationForm(forms.Form):
+    publication_key = forms.UUIDField(widget=forms.HiddenInput)

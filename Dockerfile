@@ -10,6 +10,7 @@ COPY config/ config/
 COPY accounts/ accounts/
 COPY catalog/ catalog/
 COPY tasks/ tasks/
+COPY wallets/ wallets/
 COPY templates/ templates/
 COPY static/ static/
 

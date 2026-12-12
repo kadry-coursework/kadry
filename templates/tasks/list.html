@@ -1,14 +1,24 @@
-{% extends "base.html" %}{% load static %}
+{% extends "base.html" %}
 {% block title %}Задания{% endblock %}
 {% block content %}
 <div class="intro"><div><div class="eyebrow">Кадры / открытые возможности</div><h1>Задания<span class="accent">.</span></h1></div><p>Найдите идею, частью которой хочется стать. Творческие съёмки, новые команды и сотрудничество.</p></div>
 <form class="filters" method="get" action="{% url 'tasks' %}">
   <input class="field form-control" name="q" value="{{ query }}" placeholder="Поиск по названию или описанию" aria-label="Поиск заданий">
-  <select class="field form-select" name="category" aria-label="Специальность"><option value="">Все специальности</option>{% for category in categories %}<option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select>
+  <select class="field form-select" name="category" aria-label="Специальность"><option value="">Все специальности</option>{% for category in categories %}<option value="{{ category.code }}" {% if selected_category == category.code %}selected{% endif %}>{{ category.name }}</option>{% endfor %}</select>
   <select class="field form-select" name="city" aria-label="Город"><option value="">Все города</option>{% for city in cities %}<option value="{{ city }}" {% if selected_city == city %}selected{% endif %}>{{ city }}</option>{% endfor %}</select>
   <button class="outline" type="submit">Найти</button><a class="reset" href="{% url 'tasks' %}">Сбросить</a>
 </form>
 <div class="results"><span>Найдено заданий: {{ tasks|length }}</span><a href="{% url 'task_create' %}">+ Создать задание ↗</a></div>
-<div class="grid">{% for task in tasks %}<a class="task" href="{% url 'task_detail' task.id %}"><div class="cover"><img src="{% static 'img/' %}{{ task.image }}" alt="Референс задания"><span class="index">/ 0{{ task.id }}</span></div><div class="meta"><span>{{ task.city }}</span><span>{{ task.date }}</span></div><h2>{{ task.title }}</h2><div class="tags">{% for role in task.roles %}<span class="tag">{{ role.0 }}{% if role.1 > 1 %} ×{{ role.1 }}{% endif %}</span>{% endfor %}</div><div class="cardfoot"><span class="money">Открытые позиции</span><span class="arrow">↗</span></div></a>{% empty %}<div class="empty">Ничего не найдено. Попробуйте изменить параметры поиска.</div>{% endfor %}</div>
+<div class="grid">
+  {% for task in tasks %}
+    <a class="task" href="{% url 'task_detail' task.pk %}">
+      <div class="meta"><span>{{ task.city }}</span><span>{{ task.deadline|date:"d.m.Y" }}</span></div>
+      <h2>{{ task.title }}</h2>
+      <div class="tags"><span class="tag">{{ task.category.name }}</span></div>
+      <div class="cardfoot"><span class="money">{{ task.budget_max|stringformat:"d" }} ₽</span><span class="arrow">↗</span></div>
+    </a>
+  {% empty %}
+    <div class="empty">Ничего не найдено. Попробуйте изменить параметры поиска.</div>
+  {% endfor %}
+</div>
 {% endblock %}
-

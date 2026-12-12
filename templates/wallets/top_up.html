@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Пополнение демобаланса{% endblock %}
+{% block content %}
+<section class="view">
+  <h1>Пополнить демобаланс.</h1>
+  <div class="panel stack service-form">
+    <p>Текущий остаток: <strong>{{ balance|floatformat:"-2" }} ₽</strong>.</p>
+    <p class="note">Это демонстрационные средства. Платёжные данные не нужны.</p>
+    <form class="stack" method="post" data-submit-form novalidate>
+      {% csrf_token %}
+      {{ form.top_up_key }}
+      {% for error in form.top_up_key.errors %}<p class="invalid-feedback d-block">{{ error }}</p>{% endfor %}
+      {% include "includes/form_errors.html" %}
+      {% include "includes/form_field.html" with field=form.top_up_amount %}
+      <button class="primary" type="submit">Пополнить демобаланс</button>
+    </form>
+    <a class="backlink" href="{{ return_url }}">{% if for_task %}← Вернуться к проверке задания{% else %}← Мой профиль{% endif %}</a>
+  </div>
+</section>
+{% endblock %}

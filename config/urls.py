@@ -9,6 +9,7 @@ from accounts import views as account_views
 from accounts.forms import LoginForm
 from catalog import views as catalog_views
 from tasks import views as task_views
+from wallets import views as wallet_views
 
 from . import views
 
@@ -27,9 +28,16 @@ urlpatterns = [
     path("health/", health, name="health"),
     path("", views.home, name="home"),
     path("dashboard/", views.dashboard, name="dashboard"),
-    path("tasks/", views.tasks, name="tasks"),
+    path("tasks/", task_views.task_list, name="tasks"),
     path("tasks/create/", task_views.task_form, name="task_create"),
-    path("tasks/<int:pk>/", views.task_detail, name="task_detail"),
+    path("tasks/confirm/<uuid:publication_key>/", task_views.task_resume, name="task_resume"),
+    path("wallet/top-up/", wallet_views.top_up_view, name="wallet_top_up"),
+    path(
+        "wallet/top-up/<uuid:publication_key>/",
+        wallet_views.top_up_view,
+        name="wallet_top_up_for_task",
+    ),
+    path("tasks/<int:pk>/", task_views.task_detail, name="task_detail"),
     path("tasks/<int:pk>/apply/", views.task_apply, name="task_apply"),
     path("creators/", catalog_views.creators, name="creators"),
     path("creators/<int:pk>/", catalog_views.creator_detail, name="creator_detail"),

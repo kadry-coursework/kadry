@@ -44,6 +44,7 @@ class Task(models.Model):
         validators=[MinValueValidator(Decimal("0"))],
     )
     created_at = models.DateTimeField("Создано", auto_now_add=True)
+    published_at = models.DateTimeField("Опубликовано", null=True, blank=True, db_index=True, editable=False)
 
     def __str__(self):
         return self.title

@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_http_methods, require_safe
 
 from accounts.models import User
+from wallets.services import balance_for
 
 from .forms import CreatorProfileForm, ServiceForm
 from .models import CreatorCategory, CreatorProfile, Service
@@ -63,7 +64,7 @@ def profile(request):
     if request.user.account_type != User.AccountType.CREATOR:
         if request.method == "POST":
             raise PermissionDenied
-        return render(request, "users/profile.html")
+        return render(request, "users/profile.html", {"balance": balance_for(request.user)})
 
     creator = CreatorProfile.objects.filter(user=request.user).first()
     form = CreatorProfileForm(
@@ -78,6 +79,7 @@ def profile(request):
     return render(request, "users/profile.html", {
         "form": form,
         "creator": creator,
+        "balance": balance_for(request.user),
         "services": creator.services.all() if creator else (),
     })
 

@@ -14,6 +14,6 @@
     <p class="note">Точную стоимость отклика и доступность позиции подтвердит сервер до отправки.</p>
     <button class="primary" type="submit">Продолжить</button>
   </form>
-  <aside class="panel"><img class="aside-photo" src="{% static 'img/' %}{{ task.image }}" alt="Референс задания"><h2>{{ task.title }}</h2><p>{{ task.city }} · {{ task.date }}</p></aside>
+  <aside class="panel"><h2>{{ task.title }}</h2><p>{{ task.city }} · {{ task.deadline|date:"d.m.Y" }}</p></aside>
 </div>
 {% endblock %}
