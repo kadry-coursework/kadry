@@ -13,19 +13,6 @@ TEXT = {"class": "field form-control"}
 SELECT = {"class": "field form-select"}
 
 
-class LoginForm(forms.Form):
-    email = forms.EmailField(label="Электронная почта", widget=forms.EmailInput(attrs={**TEXT, "autocomplete": "email"}))
-    password = forms.CharField(label="Пароль", widget=forms.PasswordInput(attrs={**TEXT, "autocomplete": "current-password"}))
-
-
-class RegisterForm(forms.Form):
-    email = forms.EmailField(label="Электронная почта", widget=forms.EmailInput(attrs={**TEXT, "autocomplete": "email"}))
-    nickname = forms.RegexField(label="Уникальный никнейм", regex=r"^[A-Za-z0-9_.-]+$", min_length=3, max_length=50,
-                                widget=forms.TextInput(attrs={**TEXT, "autocomplete": "username"}))
-    password = forms.CharField(label="Пароль", min_length=6,
-                               widget=forms.PasswordInput(attrs={**TEXT, "autocomplete": "new-password"}))
-
-
 class ProfileForm(forms.Form):
     display_name = forms.CharField(label="Имя или название", max_length=100, widget=forms.TextInput(attrs=TEXT))
     category = forms.ChoiceField(label="Специальность", choices=[("", "Выберите специальность"), *[(c, c) for c in CATEGORIES]],

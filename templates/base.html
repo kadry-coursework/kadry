@@ -22,7 +22,7 @@
         <a href="{% url 'mine' %}" {% if current == 'mine' or current == 'room' %}aria-current="page"{% endif %}>Мои задания</a>
         <a href="{% url 'messages' %}" {% if current == 'messages' %}aria-current="page"{% endif %}>Сообщения</a>
         <a href="{% url 'notifications' %}" {% if current == 'notifications' %}aria-current="page"{% endif %}>Уведомления</a>
-        <a href="{% url 'profile' %}" {% if current == 'profile' or current == 'service_create' %}aria-current="page"{% endif %}>Профиль: {{ user.get_username }}</a>
+        <a href="{% url 'profile' %}" {% if current == 'profile' or current == 'service_create' %}aria-current="page"{% endif %}>Профиль: {{ user.nickname }}</a>
         <form method="post" action="{% url 'logout' %}" class="nav-logout">{% csrf_token %}<button type="submit">Выйти</button></form>
       {% else %}
         <a href="{% url 'login' %}" {% if current == 'login' %}aria-current="page"{% endif %}>Войти</a>

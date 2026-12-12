@@ -1,8 +1,9 @@
+from django.contrib.auth.decorators import login_required
 from django.http import Http404
 from django.shortcuts import render
 from .demo_data import TASKS, CREATORS, CATEGORIES, CITIES
 from .preview_forms import (
-    ApplyForm, LoginForm, ProfileForm, RegisterForm, ServiceForm, TaskForm,
+    ApplyForm, ProfileForm, ServiceForm, TaskForm,
 )
 
 
@@ -71,16 +72,9 @@ def creator_detail(request, pk):
     return render(request, "creators/detail.html", _ctx(creator=creator))
 
 
-def login_preview(request):
-    return _form_preview(request, "users/login.html", LoginForm)
-
-
-def register_preview(request):
-    return _form_preview(request, "users/register.html", RegisterForm)
-
-
+@login_required(login_url="login")
 def profile(request):
-    initial = {"display_name": request.user.get_full_name() or request.user.get_username()} if request.user.is_authenticated else {}
+    initial = {"display_name": request.user.get_full_name() or request.user.nickname}
     return _form_preview(request, "users/profile.html", ProfileForm, form_kwargs={"initial": initial})
 
 

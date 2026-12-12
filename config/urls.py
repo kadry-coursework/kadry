@@ -5,6 +5,9 @@ from django.http import JsonResponse
 from django.urls import path
 from django.views.decorators.http import require_safe
 
+from accounts import views as account_views
+from accounts.forms import LoginForm
+
 from . import views
 
 
@@ -28,8 +31,16 @@ urlpatterns = [
     path("tasks/<int:pk>/apply/", views.task_apply, name="task_apply"),
     path("creators/", views.creators, name="creators"),
     path("creators/<int:pk>/", views.creator_detail, name="creator_detail"),
-    path("login/", views.login_preview, name="login"),
-    path("register/", views.register_preview, name="register"),
+    path(
+        "login/",
+        auth_views.LoginView.as_view(
+            template_name="users/login.html",
+            authentication_form=LoginForm,
+            next_page="dashboard",
+        ),
+        name="login",
+    ),
+    path("register/", account_views.register, name="register"),
     path("logout/", auth_views.LogoutView.as_view(next_page="home"), name="logout"),
     path("profile/", views.profile, name="profile"),
     path("services/new/", views.service_create, name="service_create"),
