@@ -1,0 +1,34 @@
+{% if channels %}
+<div class="room-chat" data-task="{{ task.id }}" data-user="{{ chat_user }}" data-organizer="{{ organizer|yesno:'yes,no' }}">
+  <aside class="room-channels">
+    <h3>Переписки</h3>
+    {% for person in channels %}
+      <button class="room-channel" data-channel="{{ person.key }}" aria-controls="dialog-{{ person.key }}">
+        {% include "includes/room_avatar.html" %}
+        <span><strong>{{ person.name }}</strong><small>{{ person.role }}</small></span>
+      </button>
+    {% endfor %}
+  </aside>
+  {% for person in channels %}
+    <section class="room-dialog" id="dialog-{{ person.key }}" aria-label="{{ person.name }}" hidden>
+      <div class="room-chat-head">
+        {% include "includes/room_avatar.html" %}
+        <div><strong>{{ person.name }}</strong><small>{{ person.role }}</small></div>
+      </div>
+      <div class="room-messages" role="log" aria-label="История сообщений" tabindex="0">
+        <div class="room-message">
+          <small>{{ person.sender|default:person.name }} · 10:30</small>
+          <p>{% if person.key == 'group' %}Всем привет! Предлагаю обсудить референсы и время съёмки здесь.{% else %}Привет! Давайте обсудим детали задания.{% endif %}</p>
+        </div>
+      </div>
+      <form class="room-composer">
+        <input name="message" aria-label="Написать сообщение" class="field" placeholder="Написать сообщение…" autocomplete="off" required maxlength="2000">
+        <button class="primary">Отправить ↗</button>
+      </form>
+    </section>
+  {% endfor %}
+</div>
+<p class="note" id="chatNote">Демонстрационная переписка. Сообщения сохраняются в этой вкладке и не отправляются другим пользователям.</p>
+{% else %}
+<div class="room-empty"><h2>Пока нет переписок</h2><p>Чаты появятся после формирования команды.</p><a class="outline" href="#team">Перейти к команде</a></div>
+{% endif %}

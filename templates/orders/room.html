@@ -1,6 +1,50 @@
 {% extends "base.html" %}{% load static %}
-{% block title %}Команда задания{% endblock %}
+{% block title %}{{ task.title }}{% endblock %}
 {% block content %}
-<section class="room-page"><a class="backlink" href="{% url 'mine' %}">← Мои задания</a><div class="eyebrow">Организую / демонстрация</div><h1>{{ task.title }}</h1><p>{{ task.city }} · {{ task.date }}</p><nav class="room-tabs"><a href="#about">О задании</a><a href="#team">Команда</a><a href="#chat">Общение</a></nav><section id="about" class="room-about"><div><img class="room-cover" src="{% static 'img/' %}{{ task.image }}" alt="Референс"><h2>Идея задания</h2><p>{{ task.description }}</p><h2>Детали</h2><p>{{ task.requirements }}</p></div><aside class="panel"><h2>Кого ищем</h2>{% for role in task.roles %}<div class="listrow"><span>{{ role.0 }}</span><span>{{ role.1 }} чел.</span></div>{% endfor %}</aside></section><section id="team" class="section"><h2>Команда задания</h2><p>Состав появится после подключения откликов и приглашений.</p></section><section id="chat" class="section"><h2>Общение</h2><p>Чат откроется после серверного выбора кандидата.</p></section></section>
+<section class="view" id="workspace">
+  <section class="room-page">
+    <a class="backlink" href="{% url 'mine' %}">← Мои задания</a>
+    <div class="room-heading">
+      <div class="eyebrow">{% if organizer %}Организую{% else %}Участвую{% endif %} / Демо</div>
+      <h1>{{ task.title }}</h1>
+      <p>{{ task.city }} · {{ task.date }}</p>
+    </div>
+    <nav class="room-tabs" aria-label="Разделы задания">
+      <button aria-controls="about">О задании</button>
+      <button aria-controls="team">Команда</button>
+      <button aria-controls="chat">Общение</button>
+    </nav>
+    <section id="about">
+      <div class="room-about">
+        <div>
+          <img class="room-cover" src="{% static 'img/' %}{{ task.image }}" alt="Референс задания">
+          <h2>Идея задания</h2><p>{{ task.description }}</p>
+          <h2>Детали</h2><p>{{ task.requirements }}</p>
+        </div>
+        <aside class="panel room-summary">
+          <h2>Кого ищем</h2>
+          {% for role in task.roles %}<div class="listrow"><span>{{ role.0 }}</span><span>{{ role.1 }} чел.</span></div>{% endfor %}
+          <a class="primary" href="#team">Перейти к команде ↗</a>
+        </aside>
+      </div>
+    </section>
+    <section id="team" hidden>
+      <div class="room-section-head"><h2>Команда задания</h2><span>{{ team|length }} участн. с организатором</span></div>
+      <div class="room-team">
+        {% for person in team %}
+          <div class="room-person">
+            {% include "includes/room_avatar.html" %}
+            <div class="room-person-info"><strong>{{ person.name }}</strong><small>{{ person.role }}</small></div>
+            {% if person.creator_id %}<a class="room-small" href="{% url 'creator_detail' person.creator_id %}">Профиль ↗</a>{% endif %}
+            {% if not person.self %}<button class="outline room-small" data-write="{{ person.key }}">Написать</button>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    <section id="chat" hidden>
+      {% include "orders/chat.html" %}
+    </section>
+  </section>
+</section>
 {% endblock %}
-
+{% block extra_scripts %}<script defer src="{% static 'js/room.js' %}"></script>{% endblock %}

@@ -1,11 +1,38 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}Личное пространство{% endblock %}
 {% block content %}
-<section class="view">
-  <div class="dash-intro"><div><div class="eyebrow">Ваше пространство</div><h1>Добро пожаловать.</h1></div><a class="dash-user" href="{% url 'profile' %}">Мой профиль ↗</a></div>
-  <a class="dash-mine" href="{% url 'mine' %}"><div class="dash-mine-copy"><span class="eyebrow">Работа над идеями</span><strong>Мои задания.</strong><small>Проекты, отклики и команда</small></div><div class="dash-mine-image"><img src="{% static 'img/asset-28.jpeg' %}" alt="Модная съёмка"><span class="dash-mine-arrow">↗</span></div></a>
-  <section class="dash-section"><div class="dash-heading"><h2>Рекомендуем креаторов.</h2><div class="dash-links"><a href="{% url 'creators' %}">Все креаторы ↗</a></div></div><div class="dash-recs">{% for creator in creators %}<a class="dash-card" href="{% url 'creator_detail' creator.id %}"><div class="dash-card-photo"><img src="{% static 'img/' %}{{ creator.image }}" alt="Портфолио"><span class="dash-tag">{{ creator.category }}</span></div><div class="dash-card-copy"><h3>{{ creator.name }}</h3><p>{{ creator.city }} · {{ creator.price }}</p><span class="arrow">↗</span></div></a>{% endfor %}</div></section>
-  <section class="dash-section"><div class="dash-heading"><h2>Новые возможности.</h2><a href="{% url 'tasks' %}">Все задания ↗</a></div><div class="dash-cases">{% for task in tasks %}<a class="dash-case" href="{% url 'task_detail' task.id %}"><img src="{% static 'img/' %}{{ task.image }}" alt="Референс задания"><div class="dash-card-copy"><h3>{{ task.title }}</h3><p>{{ task.city }} · {{ task.date }}</p></div></a>{% endfor %}</div></section>
-</section>
-{% endblock %}
+<section class="view" id="workspace">
+<section class="work-welcome">
 
+   <div><h1><a href="{% url 'mine' %}">МОИ ЗАДАНИЯ</a></h1><a class="dash-user" href="{% url 'profile' %}">@{% firstof user.username request.session.preview_nick "anna.morozova" %} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20L20 4M4 4H20V20"/></svg></a></div>
+ </section>
+ <section class="dash-section work-recs" aria-labelledby="work-heading">
+  <div class="dash-heading"><h2 id="work-heading">Рекомендации для вас</h2>
+   <div class="dash-links"><a href="{% url 'tasks' %}">Все задания <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20L20 4M4 4H20V20"/></svg></a><a href="{% url 'creators' %}">Все креаторы <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20L20 4M4 4H20V20"/></svg></a>
+   <div class="work-arrows">{% for label in labels %}<button aria-label="{{ label }}" aria-controls="work-feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 12H21M13 4L21 12L13 20"/></svg></button>{% endfor %}</div></div></div>
+<div id="work-feed">
+{% for task in tasks %}
+<a class="work-rec" href="{% url 'task_detail' task.id %}">
+<div class="work-pic"><img src="{% static 'img/' %}{{ task.image }}" alt=""><span>Задание</span></div>
+<div class="work-about"><h3>{{ task.title }}</h3><small>{{ task.city }} · {% for role in task.roles %}{{ role.0 }}{% if not forloop.last %}, {% endif %}{% endfor %}</small><p>{{ task.description }}</p><span>Открыть задание <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20L20 4M4 4H20V20"/></svg></span></div>
+</a>
+{% endfor %}
+{% for creator in creators %}
+<a class="work-rec" href="{% url 'creator_detail' creator.id %}">
+<div class="work-pic"><img src="{% static 'img/' %}{{ creator.image }}" alt=""><span>Креатор</span></div>
+<div class="work-about"><h3>{{ creator.name }}</h3><small>{{ creator.category }} · {{ creator.city }}</small><p>{{ creator.bio }}</p><span>Смотреть профиль <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20L20 4M4 4H20V20"/></svg></span></div>
+</a>
+{% endfor %}
+</div></section>
+<section class="work-gallery">
+<h2>Вдохновляйся работами коллег</h2>
+<div class="work-grid">
+{% for project in gallery %}
+<a class="dash-case project-card" href="{% url 'creator_detail' project.id %}#portfolio">
+<img src="{% static 'img/' %}{{ project.works.0 }}" alt="" loading="lazy">
+<div class="project-card-caption"><h3>{{ project.title }}</h3><p>{{ project.name }} · {{ project.category }}</p></div>
+</a>
+{% endfor %}
+<div class="create-lines"><span>ВРЕМЯ ТВОРИТЬ</span><span aria-hidden="true">ВРЕМЯ ТВОРИТЬ</span><span aria-hidden="true">ВРЕМЯ ТВОРИТЬ</span></div>
+</div></section></section>
+{% endblock %}

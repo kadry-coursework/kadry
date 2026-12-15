@@ -19,6 +19,7 @@ class LoginForm(forms.Form):
 
 
 class RegisterForm(forms.Form):
+    mode = forms.ChoiceField(choices=[("creator", "Режим креатора"), ("customer", "Режим заказчика")])
     email = forms.EmailField(label="Электронная почта", widget=forms.EmailInput(attrs={**TEXT, "autocomplete": "email"}))
     nickname = forms.RegexField(label="Уникальный никнейм", regex=r"^[A-Za-z0-9_.-]+$", min_length=3, max_length=50,
                                 widget=forms.TextInput(attrs={**TEXT, "autocomplete": "username"}))

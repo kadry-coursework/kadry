@@ -2,6 +2,9 @@
 {% block title %}Мой профиль{% endblock %}
 {% block content %}
 <section class="view">
+  {% if user.is_authenticated or request.session.preview_nick %}
+  <form method="post" action="{% url 'logout' %}" style="float:right">{% csrf_token %}<button class="outline">Выйти</button></form>
+  {% endif %}
   <div class="eyebrow">Личное пространство</div>
   <h1>Мой профиль.</h1>
   <p class="lede">Расскажите о себе, чтобы участники проектов могли узнать вашу специализацию и опыт.</p>

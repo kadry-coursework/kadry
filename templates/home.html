@@ -1,41 +1,76 @@
 {% extends "base.html" %}{% load static %}
-{% block title %}Главная{% endblock %}
 {% block content %}
-<section id="welcome" aria-label="О платформе Кадры">
-  <div class="ai-welcome">
-    <section class="ai-hero" aria-labelledby="ai-hero-title">
-      <img class="ai-hero-portrait" src="{% static 'img/asset-37.webp' %}" alt="Журнальный портрет с акцентом на глаза">
-      <img class="ai-hero-logo" src="{% static 'img/asset-38.svg' %}" alt="кадры.">
-      <div class="ai-hero-copy">
-        <h1 id="ai-hero-title">Место, где идеи<br>находят <em>своих людей.</em></h1>
-        <p>Платформа для творческого сотрудничества. Находите фотографов, моделей, стилистов, визажистов и фотостудии, собирайте команды и воплощайте идеи в жизнь.</p>
-        <div class="ai-hero-actions"><a href="{% url 'tasks' %}">Смотреть задания ↗</a><a href="{% url 'creators' %}">Смотреть креаторов ↗</a></div>
+<section class="view" id="welcome">
+<div class="ai-welcome">
+  <section class="ai-hero" aria-labelledby="ai-hero-title">
+    <img class="ai-hero-portrait" src="{% static 'img/asset-37.webp' %}" alt="Журнальный портрет с акцентом на глаза">
+    <img class="ai-hero-logo" src="{% static 'img/asset-38.svg' %}" alt="кадры.">
+    <div class="ai-hero-copy">
+      <h1 id="ai-hero-title">Место, где идеи<br>находят <em>своих людей.</em></h1>
+      <p>Платформа для творческого сотрудничества. Находите фотографов, моделей, стилистов, визажистов и фотостудии, собирайте команды и воплощайте свои идеи в жизнь.</p>
+      <div class="ai-hero-actions"><a href="{% url 'tasks' %}">Смотреть задания ↗</a><a href="{% url 'creators' %}">Смотреть креаторов ↗</a></div>
+    </div>
+  </section>
+  <div class="ai-spread">
+    <section class="ai-benefits" id="landing-about" aria-labelledby="ai-benefits-title">
+      <h2 id="ai-benefits-title">Всё для творческого<br>сотрудничества.</h2>
+      <div class="ai-benefits-grid">
+        <a class="ai-benefit-card ai-benefit-teams" href="{% url 'creators' %}">
+          <h3>Собирайте команды</h3>
+          <p>Объединяйтесь для реализации идей любого масштаба.</p>
+        </a>
+        <a class="ai-benefit-card ai-benefit-tasks" href="{% url 'task_create' %}" data-role="customer">
+          <h3>Публикуйте задания</h3>
+          <p>Рассказывайте о своих идеях и получайте отклики от подходящих специалистов.</p>
+        </a>
+        <img class="ai-spread-photo" src="{% static 'img/asset-39.jpeg' %}" alt="Модель в чёрном образе на синем студийном фоне" width="736" height="981" loading="lazy">
+        <a class="ai-benefit-card ai-benefit-creators" href="{% url 'creators' %}">
+          <h3>Находите<br>специалистов</h3>
+          <p>Ищите фотографов, моделей, стилистов, визажистов и фотостудии.</p>
+        </a>
       </div>
     </section>
-    <div class="ai-spread">
-      <section class="ai-benefits" id="landing-about" aria-labelledby="ai-benefits-title">
-        <h2 id="ai-benefits-title">Всё для творческого<br>сотрудничества.</h2>
-        <div class="ai-benefits-grid">
-          <a class="ai-benefit-card ai-benefit-teams" href="{% url 'creators' %}"><h3>Собирайте команды</h3><p>Объединяйтесь для реализации идей любого масштаба.</p></a>
-          <a class="ai-benefit-card ai-benefit-tasks" href="{% url 'tasks' %}"><h3>Публикуйте задания</h3><p>Рассказывайте об идеях и находите специалистов.</p></a>
-          <img class="ai-spread-photo" src="{% static 'img/asset-39.jpeg' %}" alt="Модель в чёрном образе на синем фоне" loading="lazy">
-          <a class="ai-benefit-card ai-benefit-creators" href="{% url 'creators' %}"><h3>Находите специалистов</h3><p>Изучайте работы и выбирайте участников проекта.</p></a>
-        </div>
-      </section>
-      <section class="ai-choice" aria-labelledby="ai-choice-title">
-        <h2 id="ai-choice-title">Что вы<br>хотите<br>сделать?</h2>
-        <div class="ai-choice-actions"><a href="{% url 'creators' %}">Посмотреть креаторов</a><a href="{% url 'tasks' %}">Посмотреть задания</a></div>
-      </section>
-    </div>
+    <section class="ai-choice" aria-labelledby="ai-choice-title">
+      <h2 id="ai-choice-title">Что вы<br>хотите<br>сделать?</h2>
+      <div class="ai-choice-actions">
+        <a href="{% url 'creators' %}">Посмотреть креаторов</a>
+        <a href="{% url 'tasks' %}">Посмотреть задания</a>
+      </div>
+    </section>
   </div>
-  <section class="landing-people" aria-labelledby="landing-people-title">
-    <div class="landing-titleline"><h2 id="landing-people-title">Люди, с которыми<br>можно создавать</h2><a href="{% url 'creators' %}">Все специалисты ↗</a></div>
-    <div class="landing-people-grid">{% for creator in creators %}<a href="{% url 'creator_detail' creator.id %}"><img src="{% static 'img/' %}{{ creator.image }}" alt="Работа из демонстрационного портфолио" loading="lazy"><div><strong>{{ creator.name }}</strong><small>{{ creator.category }} · {{ creator.city }}</small><span aria-hidden="true">→</span></div></a>{% endfor %}</div>
-  </section>
-  <section class="landing-how" aria-labelledby="landing-how-title">
-    <h2 id="landing-how-title">Как это работает</h2>
-    <div class="landing-three"><div><em>01</em><p>Найдите специалиста или задание</p></div><div><em>02</em><p>Обсудите детали и условия</p></div><div><em>03</em><p>Реализуйте проект вместе</p></div></div>
-  </section>
-  <section class="landing-final" aria-labelledby="landing-final-title"><div><h2 id="landing-final-title">Ваш следующий<br>проект начинается<br>здесь</h2><p>Присоединяйтесь к творческому сообществу «Кадров».</p><a class="landing-final-link" href="{% url 'register' %}">Зарегистрироваться ↗</a></div><img src="{% static 'img/asset-35.jpeg' %}" alt="Чёрно-белый модный портрет" loading="lazy"></section>
+</div>
+<section class="landing-people people-stack" aria-labelledby="people-title">
+<h2 id="people-title"><span>Люди, с<br>которыми</span> <span>можно<br>создавать</span></h2>
+<div class="people-deck">{% for creator in creators %}
+<a class="people-sheet" href="{% url 'creator_detail' creator.id %}">
+ <span class="people-photo" data-creator="{{ creator.id }}"><img src="{% static 'img/' %}{{ creator.cover }}" alt=""></span>
+ <div><strong>{{ creator.name }}</strong><small>{{ creator.category }} · {{ creator.city }}</small>
+ <span class="people-caption">{{ creator.caption }}</span>
+ <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 20L20 4M5 4H20V19"/></svg></div></a>
+{% endfor %}</div>
+<a class="people-all" href="{% url 'creators' %}">Смотреть всех специалистов <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></a></section>
+
+<section class="kd-steps" aria-label="Этапы работы">
+
+<div class="kd-row"><i>01</i><div><h3>Найдите друг друга</h3><p>Выберите специалиста для своей команды или найдите интересное задание.</p></div><a href="{% url 'creators' %}">Начать</a></div>
+<div class="kd-row"><i>02</i><div><h3>Обсудите детали</h3><p>Откройте задание и согласуйте с командой сроки, роли и условия съёмки.</p></div><a href="{% url 'tasks' %}">Начать</a></div>
+<div class="kd-row"><i>03</i><div><h3>Создайте проект</h3><p>Воплотите идею вместе и добавьте готовую работу в портфолио.</p></div><button onclick="document.getElementById('kd-signup').scrollIntoView({behavior:'smooth',block:'center'});document.getElementById('kdNick').focus({preventScroll:true})">Начать</button></div>
+</section>
+<section class="kd-join" aria-label="Регистрация">
+<div class="kd-visual"><img src="{% static 'img/asset-35.jpeg' %}" alt=""><h2>Ваш следующий<br>проект начинается<br>здесь</h2></div>
+<form id="kd-signup" method="post" action="{% url 'register' %}" data-auth-form>
+{% csrf_token %}
+<h2>Зарегистрироваться</h2>
+<p>Присоединяйтесь к творческому сообществу «Кадров».</p>
+<label>Имя пользователя<input id="kdNick" name="nickname" minlength="3" maxlength="50" required placeholder="Ваш никнейм" pattern="[A-Za-z0-9_.\-]+" title="Латинские буквы, цифры, точка, дефис или подчёркивание"></label>
+<div class="kd-pair">
+<label>Электронная почта<input id="kdEmail" name="email" type="email" placeholder="name@example.com" required></label>
+<label>Ваша роль<select id="kdMode" name="mode"><option value="creator">Креатор</option><option value="customer">Заказчик</option></select></label>
+</div>
+<label>Пароль<input id="kdPass" name="password" type="password" minlength="6" required placeholder="От 6 символов" autocomplete="new-password"></label>
+<small>Деморежим. Используйте тестовые данные. Почта и пароль не сохраняются.</small>
+<button>Создать аккаунт <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor"><path d="M2 10L10 2M3 2H10V9"/></svg></button>
+</form>
+</section>
 </section>
 {% endblock %}

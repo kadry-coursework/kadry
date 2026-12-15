@@ -19,6 +19,7 @@ urlpatterns = [
     path("profile/", views.profile, name="profile"),
     path("services/new/", views.service_create, name="service_create"),
     path("mine/", views.mine, name="mine"),
+    path("mine/applications/", views.applications, name="applications"),
     path("room/", views.room, name="room"),
     path("messages/", views.messages, name="messages"),
     path("notifications/", views.notifications, name="notifications"),
