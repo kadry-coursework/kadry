@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Работы других{% endblock %}
+{% block content %}
+<section class="gallery-page">
+  <div class="intro">
+    <div>
+      <div class="eyebrow">Кадры / открытые возможности</div>
+      <h1>Работы других<span class="accent">.</span></h1>
+    </div>
+  </div>
+  <div class="work-grid">{% include "includes/projects.html" %}</div>
+</section>
+{% endblock %}

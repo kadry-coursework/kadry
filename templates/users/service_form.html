@@ -1,18 +1,18 @@
 {% extends "base.html" %}
-{% block title %}Новая услуга{% endblock %}
+{% block title %}Услуги{% endblock %}
 {% block content %}
 <section class="view">
   <a class="backlink" href="{% url 'profile' %}">← Мой профиль</a>
   <div class="eyebrow">Услуги</div>
-  <h1>Добавить услугу.</h1>
+  <h1>{% if editing %}Изменить услугу{% else %}Добавить услугу{% endif %}.</h1>
   <p class="lede">Опишите, какую работу вы предлагаете и её предварительную стоимость.</p>
-  <form class="panel stack service-form" method="post" action="{% url 'service_create' %}" data-submit-form novalidate>
+  <form class="panel stack service-form" method="post" data-submit-form novalidate>
     {% csrf_token %}
     {% include "includes/form_errors.html" %}
     {% include "includes/form_field.html" with field=form.title %}
     {% include "includes/form_field.html" with field=form.description %}
     {% include "includes/form_field.html" with field=form.price %}
-    <button class="primary" type="submit">Добавить услугу</button>
+    <button class="primary" type="submit">{% if editing %}Изменить услугу{% else %}Добавить услугу{% endif %}</button>
   </form>
 </section>
 {% endblock %}

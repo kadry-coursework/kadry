@@ -3,34 +3,45 @@
 {% block content %}
 <section class="view" id="workspace">
   <section class="my-page my-simple">
+    <nav class="mine-links" aria-label="Навигация по профилю">
+      {% if applications %}<a class="backlink" href="{% url 'mine' %}">← Мои задания</a>{% endif %}
+      <a class="backlink" href="{% url 'profile' %}">← Вернуться в профиль</a>
+    </nav>
     {% if applications %}
-      <a class="my-home-link" href="{% url 'mine' %}">← Мои задания</a>
       <div class="my-top"><h1>Мои отклики</h1><a class="my-primary" href="{% url 'tasks' %}">Найти задание</a></div>
-      <p class="my-demo-note">Вы ещё не отправили отклик.</p>
+      <p class="my-demo-note">{% if tasks %}Отклики сохранены только в этой сессии и не отправлены заказчикам.{% else %}Вы ещё не сохранили ни одного отклика.{% endif %}</p>
     {% else %}
-      <a class="my-home-link" href="{% url 'dashboard' %}">← На главную</a>
       <div class="my-top">
         <h1>Мои задания</h1>
         {% if organizer %}
           <a class="my-primary" href="{% url 'task_create' %}">Создать задание</a>
         {% else %}
-          <a class="my-primary" href="{% url 'applications' %}">Посмотреть отклики</a>
+          <a class="my-primary" href="{% url 'applications' %}">Мои отклики</a>
         {% endif %}
       </div>
       <form class="my-filters" aria-label="Статусы заданий">
         <button name="status" value="active" aria-pressed="{{ completed|yesno:'false,true' }}" {% if not completed %}class="active"{% endif %}>Активные</button>
         <button name="status" value="completed" aria-pressed="{{ completed|yesno:'true,false' }}" {% if completed %}class="active"{% endif %}>Завершённые</button>
       </form>
-      <p class="my-demo-note">У вас пока нет заданий с таким статусом.</p>
+      {% if organizer and drafts and not completed %}
+        <h2>Мои задания в деморежиме</h2>
+        {% for draft in drafts reversed %}
+          <details class="panel"><summary>{{ draft.title }} · {{ draft.city }} · {{ draft.date }}</summary>
+            <p>{{ draft.description }}</p><p>{{ draft.requirements }}</p>
+            <p>{{ draft.category }} × {{ draft.count }} · {{ draft.budget }} ₽</p>
+            {% if draft.reference %}<a href="{{ draft.reference }}">Референсы ↗</a>{% endif %}
+          </details>
+        {% endfor %}
+      {% endif %}
     {% endif %}
-    <div class="my-demo-label">Демонстрационные примеры</div>
+    {% if not applications %}<div class="my-demo-label">Демонстрационные примеры</div>{% endif %}
     <div class="my-cards">
     {% for task in tasks %}
       {% url 'room' as room %}
       <article class="my-card">
         <div class="my-card-main">
           <div>
-            <div class="my-card-status">{% if applications %}На рассмотрении{% elif completed %}Завершено{% elif organizer %}Сбор команды{% else %}В команде{% endif %}</div>
+            <div class="my-card-status">{% if applications %}Сохранён · {{ task.reply.role }} · {{ task.reply.amount }} ₽{% elif completed %}Завершено{% elif organizer %}Сбор команды{% else %}В команде{% endif %}</div>
             <a class="my-card-name" href="{% url 'task_detail' task.id %}">{{ task.title }}</a>
             <div class="my-card-meta">{{ task.city }} · {{ task.date }}</div>
           </div>
@@ -40,7 +51,7 @@
         </div>
         <div class="my-card-foot">
           <span>{{ task.author }}</span>
-          {% if applications %}<a href="{% url 'task_detail' task.id %}">Открыть задание →</a>
+          {% if applications %}<a href="{% url 'task_apply' task.id %}">Изменить отклик →</a>
           {% elif completed or organizer %}<a href="{{ room }}?task={{ task.id }}#team">Смотреть команду →</a>
           {% else %}<a href="{{ room }}?task={{ task.id }}#chat">Чат с организатором →</a>{% endif %}
         </div>

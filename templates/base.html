@@ -21,7 +21,7 @@
     {% else %}
       <div class="nav-left">
         <a href="{% url 'creators' %}" data-catalog="creators">Креаторы</a>
-        <a href="{% url 'tasks' %}" data-catalog="tasks">Заказчики</a>
+        <a href="{% url 'tasks' %}" data-catalog="tasks">Задания</a>
         <a href="{% url 'home' %}#landing-about">О платформе</a>
       </div>
       <div class="nav-right">
@@ -47,7 +47,7 @@
     </footer>
   </main>
   <dialog id="aboutInfo"><button class="close" aria-label="Закрыть">×</button><h2>О платформе</h2><p>«Кадры» — пространство творческого сотрудничества, где идеи находят своих людей.</p><a class="outline" href="{% url 'creators' %}">Смотреть креаторов</a></dialog>
-  <dialog id="contactInfo"><button class="close" aria-label="Закрыть">×</button><h2>Контакты</h2><p>Контактные данные будут добавлены перед запуском платформы.</p></dialog>
+  <dialog id="contactInfo"><button class="close" aria-label="Закрыть">×</button><h2>Контакты</h2><p>Telegram · <a href="https://t.me/igrikexe" target="_blank" rel="noopener noreferrer">@igrikexe</a></p></dialog>
   {% if not user.is_authenticated and not request.session.preview_nick %}{% include "includes/auth.html" %}{% endif %}
   <script src="{% static 'js/site.js' %}" defer></script>
   {% block extra_scripts %}{% endblock %}

@@ -1,11 +1,15 @@
 {% extends "base.html" %}{% load static %}
-{% block title %}Личное пространство{% endblock %}
+{% block title %}{{ mode_label }}{% endblock %}
 {% block content %}
 <section class="view" id="workspace">
-<section class="work-welcome">
-
-   <div><h1><a href="{% url 'mine' %}">МОИ ЗАДАНИЯ</a></h1><a class="dash-user" href="{% url 'profile' %}">@{% firstof user.username request.session.preview_nick "anna.morozova" %} <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20L20 4M4 4H20V20"/></svg></a></div>
- </section>
+<section class="account-hero">
+  <a class="eyebrow" href="{% url 'profile' %}">{{ mode_label }} · @{% firstof user.username request.session.preview_nick %} ↗</a>
+  {% if account_mode == 'customer' %}
+    <h1><a href="{% url 'creators' %}">Найти креатора ↗</a></h1>
+  {% else %}
+    <h1><a href="{% url 'tasks' %}">Найти задание ↗</a></h1>
+  {% endif %}
+</section>
  <section class="dash-section work-recs" aria-labelledby="work-heading">
   <div class="dash-heading"><h2 id="work-heading">Рекомендации для вас</h2>
    <div class="dash-links"><a href="{% url 'tasks' %}">Все задания <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20L20 4M4 4H20V20"/></svg></a><a href="{% url 'creators' %}">Все креаторы <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20L20 4M4 4H20V20"/></svg></a>
@@ -25,14 +29,9 @@
 {% endfor %}
 </div></section>
 <section class="work-gallery">
-<h2>Вдохновляйся работами коллег</h2>
+<h2><a href="{% url 'gallery' %}">Работы других ↗</a></h2>
 <div class="work-grid">
-{% for project in gallery %}
-<a class="dash-case project-card" href="{% url 'creator_detail' project.id %}#portfolio">
-<img src="{% static 'img/' %}{{ project.works.0 }}" alt="" loading="lazy">
-<div class="project-card-caption"><h3>{{ project.title }}</h3><p>{{ project.name }} · {{ project.category }}</p></div>
-</a>
-{% endfor %}
+{% include "includes/projects.html" %}
 <div class="create-lines"><span>ВРЕМЯ ТВОРИТЬ</span><span aria-hidden="true">ВРЕМЯ ТВОРИТЬ</span><span aria-hidden="true">ВРЕМЯ ТВОРИТЬ</span></div>
 </div></section></section>
 {% endblock %}

@@ -41,9 +41,8 @@ if (el("auth")) {
     el('authText').textContent = loginMode
       ? 'Войдите, чтобы продолжить работу в своём профиле.'
       : 'Выберите режим, с которого хотите начать. После регистрации вы откроете свой профиль.';
-    for (const id of ['nickLabel', 'authModeLabel']) el(id).classList.toggle('hidden', loginMode);
+    el('nickLabel').classList.toggle('hidden', loginMode);
     el('nickname').required = !loginMode;
-    el('authMode').disabled = loginMode;
     el('authSubmit').textContent = loginMode ? 'Войти' : 'Создать аккаунт';
     el('switchAuth').textContent = loginMode ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти';
   }
@@ -60,13 +59,15 @@ if (el("auth")) {
   document.querySelectorAll("[data-auth], [data-role]").forEach(trigger => {
     trigger.onclick = event => {
       event.preventDefault();
-      openAuth(trigger.dataset.auth, trigger.dataset.role, trigger.pathname);
+      openAuth(trigger.dataset.auth || "login", trigger.dataset.role, trigger.pathname);
     };
   });
 
   const url = new URL(location.href);
   if (["login", "register"].includes(url.searchParams.get("auth"))) {
-    openAuth(url.searchParams.get("auth"));
+    openAuth(url.searchParams.get("auth"), url.searchParams.get("mode") || "creator", url.searchParams.get("next") || "");
+    url.searchParams.delete("mode");
+    url.searchParams.delete("next");
     url.searchParams.delete("auth");
     history.replaceState(null, "", url);
   }

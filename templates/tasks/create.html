@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block title %}Создать задание{% endblock %}
 {% block content %}
+<section class="detail-page">
 <a class="backlink" href="{% url 'tasks' %}">← Задания</a>
 <div class="eyebrow">Новое сотрудничество</div>
 <h1 class="page-title">Создать задание.</h1>
@@ -20,8 +21,9 @@
     {% include "includes/form_field.html" with field=form.category %}
     {% include "includes/form_field.html" with field=form.count %}
     {% include "includes/form_field.html" with field=form.budget %}
-    <p class="note">Публикационный сбор рассчитывает сервер и показывает отдельно от бюджета до подтверждения публикации.</p>
-    <button class="primary" type="submit">Продолжить</button>
+    <p class="note">Деморежим. Данные останутся в этой сессии до выхода из аккаунта. Другие пользователи их не увидят.</p>
+    <button class="primary" type="submit">Сохранить задание</button>
   </aside>
 </form>
+</section>
 {% endblock %}

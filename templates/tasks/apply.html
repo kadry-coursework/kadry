@@ -11,8 +11,8 @@
     {% include "includes/form_field.html" with field=form.role %}
     {% include "includes/form_field.html" with field=form.message %}
     {% include "includes/form_field.html" with field=form.amount %}
-    <p class="note">Точную стоимость отклика и доступность позиции подтвердит сервер до отправки.</p>
-    <button class="primary" type="submit">Продолжить</button>
+    <p class="note">Деморежим. Данные останутся в этой сессии до выхода из аккаунта. Другие пользователи их не увидят.</p>
+    <button class="primary" type="submit">Сохранить отклик</button>
   </form>
   <aside class="panel"><img class="aside-photo" src="{% static 'img/' %}{{ task.image }}" alt="Референс задания"><h2>{{ task.title }}</h2><p>{{ task.city }} · {{ task.date }}</p></aside>
 </div>

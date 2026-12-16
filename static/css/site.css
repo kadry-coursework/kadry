@@ -125,3 +125,43 @@ html:has(#auth[open]) {overflow:hidden}
 @media (prefers-reduced-motion:reduce) {
   .film-strip {animation:none}
 }
+
+.account-hero {margin:clamp(16px,4cqw,60px) 0 clamp(36px,6cqw,90px);overflow-wrap:anywhere}
+.account-hero h1 {margin:14px 0 0;font:700 8.6cqw/1 var(--display);letter-spacing:-.03em}
+.account-hero h1 a,.work-gallery h2 a {color:inherit;text-decoration:none}
+.account-hero h1 a:hover,.work-gallery h2 a:hover {color:var(--wine)}
+.signed-in .work-gallery {padding-block:5vw}
+.signed-in .panel {overflow-wrap:anywhere}
+
+.profile-exit {float:right}
+.cp-links {flex-wrap:wrap;margin-top:32px}
+.cp-links a:first-child {margin-right:auto}
+.cp-photo[src$="asset-21.jpeg"], #epPhoto img[src$="asset-21.jpeg"] {filter:grayscale(1)}
+.cp-grid > div > a {display:block}
+.cp .work-link {display:grid;place-items:center;aspect-ratio:3/4;background:var(--line)}
+.cp-head .cp-id,.cp-head .cp-meta,.cp-head .cp-bio {min-width:0}
+.cp-head .cp-id {flex-wrap:wrap}
+.cp .cp-tabs {flex-wrap:wrap}
+.cp .cp-dot {color:var(--wine)}
+.work-cover {width:100%;max-height:70vh;object-fit:contain}
+#epPhoto {font:54px var(--display)}
+#epList label {display:flex;align-items:center;padding:8px;cursor:pointer}
+#epList input {width:auto;accent-color:var(--wine)}
+#epAccount .ep-role:disabled {cursor:default}
+#contactInfo a {color:var(--wine);font-weight:bold}
+@media(max-width:520px) {
+  .cp-links {font-size:13px;gap:12px}
+  .cp-links a:first-child {flex-basis:100%}
+  .cp .cp-tabs {gap:12px}
+  .cp .cp-tabs button[aria-pressed] {font-size:15px}
+  .profile-exit button {padding:8px 12px}
+}
+
+.gallery-page .intro h1 {color:var(--wine)}
+.detail-page {padding-top:clamp(24px, 4vw, 42px)}
+.detail-page input[type="file"] {min-width:0;max-width:100%}
+.mine-links {display:flex;flex-wrap:wrap;gap:8px 24px;margin-bottom:20px}
+.mine-links .backlink {margin:0}
+
+.primary.delete-work {background:#000;border-color:#000;color:#fff}
+#deleteWork p {overflow-wrap:anywhere}
