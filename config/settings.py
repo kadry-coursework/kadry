@@ -22,7 +22,6 @@ INSTALLED_APPS = [
     "accounts",
     "catalog",
     "tasks",
-    "wallets",
 ]
 
 MIDDLEWARE = [
@@ -47,6 +46,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "tasks.notification_views.unread_notifications",
+                "config.views.account_context",
             ],
         },
     },
@@ -86,3 +86,5 @@ USE_TZ = True
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
