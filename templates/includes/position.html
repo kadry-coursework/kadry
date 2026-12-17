@@ -1,0 +1,8 @@
+<div class="stack" data-position>
+  {% include "includes/form_field.html" with field=row.category %}
+  <div class="pair">
+    {% include "includes/form_field.html" with field=row.count %}
+    {% include "includes/form_field.html" with field=row.budget %}
+  </div>
+  <button type="button" class="outline" data-remove>Удалить позицию</button>
+</div>

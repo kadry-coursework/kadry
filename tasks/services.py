@@ -1,101 +1,55 @@
-from decimal import ROUND_HALF_UP, Decimal
-from uuid import uuid4
-
-from django.core.exceptions import PermissionDenied, ValidationError
+from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.utils import timezone
 
-from accounts.models import User
 from catalog.models import CreatorProfile
-from wallets.models import WalletOperation
-from wallets.services import lock_wallet
-
-from .models import ApplicationNotification, Task, TaskApplication
-
-
-def publication_fee(budget):
-    budget = Decimal(budget)
-    threshold = Decimal("5000")
-    fee = min(budget, threshold) * Decimal("0.05")
-    fee += max(budget - threshold, Decimal("0")) * Decimal("0.01")
-    return min(fee, Decimal("349")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+from .models import ApplicationNotification, Chat, Task, TaskApplication, TeamMember
 
 
 @transaction.atomic
-def publish_task(*, task, author, request_key):
-    wallet = lock_wallet(author)
-    previous = wallet.operations.filter(
-        kind=WalletOperation.Kind.PUBLICATION, request_key=request_key,
-    ).select_related("task").first()
-    if previous:
-        return previous.task
-
-    if author.is_blocked:
-        raise PermissionDenied("Публикация заданий для аккаунта временно недоступна.")
-    if task.count != 1:
-        raise ValidationError("Индивидуальное задание можно опубликовать для одного исполнителя.")
-
-    fee = publication_fee(task.budget_max)
-    if wallet.balance < fee:
-        raise ValidationError("Пополните демобаланс для оплаты комиссии.")
-
-    task.author = author
-    task.published_at = timezone.now()
-    task.save()
-
-    wallet.balance -= fee
-    wallet.save(update_fields=["balance"])
-    wallet.operations.create(
-        kind=WalletOperation.Kind.PUBLICATION, task=task, amount=fee, request_key=request_key,
-    )
-    return task
-
-
-def application_fee(budget):
-    fee = Decimal(budget) * Decimal("0.02")
-    return min(Decimal("149"), max(Decimal("49"), fee)).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-
-
-def application_creator(task, user):
-    if user.is_blocked or user.account_type != User.AccountType.CREATOR:
-        raise ValidationError("Отклик доступен креатору с активным профилем.")
-    if task.author_id == user.pk:
-        raise ValidationError("На своё задание откликнуться нельзя.")
-    creator = CreatorProfile.objects.filter(user=user).first()
-    if creator is None:
-        raise ValidationError("Сначала заполните профиль креатора.")
-    if creator.category_id != task.category_id:
-        raise ValidationError("Специальность профиля должна совпадать со специальностью задания.")
-    return creator
-
-
-@transaction.atomic
-def submit_application(*, task_id, user, message, amount):
+def submit_application(*, task_id, user, role, message, amount):
     task = Task.objects.select_for_update().get(pk=task_id)
-    if task.published_at is None:
+    if not task.published_at or task.status != Task.Status.ACTIVE:
         raise ValidationError("Задание недоступно для откликов.")
-    creator = application_creator(task, user)
-    previous = TaskApplication.objects.filter(task=task, creator=creator).first()
-    if previous:
-        return previous, False
-    if not task.budget_min <= amount <= task.budget_max:
-        raise ValidationError("Укажите сумму в пределах бюджета задания.")
-
-    wallet = lock_wallet(user)
-    fee = application_fee(task.budget_max)
-    if wallet.balance < fee:
-        raise ValidationError("Пополните демобаланс для отправки отклика.")
-
-    application = TaskApplication.objects.create(
-        task=task, creator=creator, message=message, amount=amount,
+    if user.is_blocked or user.account_type != "creator" or task.author_id == user.pk:
+        raise ValidationError("Нельзя откликнуться на это задание.")
+    position = task.positions.filter(category__name=role).first()
+    if not position or position.applications.filter(membership__isnull=False).count() >= position.count:
+        raise ValidationError("На эту позицию нет свободных мест.")
+    creator = CreatorProfile.objects.filter(user=user, specialties=position.category).first()
+    if not creator:
+        raise ValidationError("Сначала укажите эту специальность в профиле.")
+    if position.applications.filter(creator=creator, membership__isnull=False).exists():
+        raise ValidationError("Ваш отклик уже принят.")
+    application, created = TaskApplication.objects.update_or_create(
+        position=position, creator=creator, defaults={"message": message, "amount": amount},
     )
-    wallet.balance -= fee
-    wallet.save(update_fields=["balance"])
-    wallet.operations.create(
-        kind=WalletOperation.Kind.APPLICATION,
-        application=application,
-        amount=fee,
-        request_key=uuid4(),
-    )
-    ApplicationNotification.objects.create(application=application)
-    return application, True
+    if created:
+        ApplicationNotification.objects.create(application=application)
+    return application
+
+
+def accept_candidate(task, reply):
+    # The caller locks the task until membership and channels are committed.
+    position = reply.position
+    if reply.status == TaskApplication.Status.ACCEPTED:
+        return
+    if position.applications.filter(membership__isnull=False).count() >= position.count:
+        raise ValidationError("Все места на этой позиции заняты.")
+    if not reply.creator.user.is_active or reply.creator.user.is_blocked:
+        raise ValidationError("Профиль недоступен.")
+    TeamMember.objects.create(application=reply)
+    reply.status = TaskApplication.Status.ACCEPTED
+    reply.save(update_fields=["status"])
+    ids = set(TeamMember.objects.filter(application__position__task=task).values_list(
+        "application__creator__user_id", flat=True,
+    ))
+    ids.add(task.author_id)
+    newcomer = reply.creator.user_id
+    for other in ids - {newcomer}:
+        low, high = sorted((newcomer, other))
+        chat, created = Chat.objects.get_or_create(task=task, key=f"{low}-{high}")
+        if created:
+            chat.members.add(low, high)
+    if len(ids) >= 3:
+        group, _ = Chat.objects.get_or_create(task=task, key="group")
+        group.members.add(*ids)

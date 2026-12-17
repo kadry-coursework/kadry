@@ -1,42 +1,19 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load static %}
 {% block title %}Отклик на {{ task.title }}{% endblock %}
 {% block content %}
 <a class="backlink" href="{% url 'task_detail' task.id %}">← Карточка задания</a>
 <div class="eyebrow">Новое сотрудничество</div>
-<h1 class="page-title">{% if review_key %}Проверьте отклик.{% else %}Откликнуться.{% endif %}</h1>
+<h1 class="page-title">Откликнуться.</h1>
 <div class="formgrid">
-  {% if unavailable %}
-    <p class="alert alert-warning">{{ unavailable }}</p>
-  {% else %}
-    <form class="stack" method="post" action="{% url 'task_apply' task.id %}" data-submit-form novalidate>
-      {% csrf_token %}
-      {% if review_key %}
-        {% for field in form %}{{ field.as_hidden }}{% endfor %}
-        <input type="hidden" name="review_key" value="{{ review_key }}">
-        <p>Специальность: {{ task.category.name }}</p>
-        <p>Предлагаемая сумма: {{ form.cleaned_data.amount }} ₽</p>
-        {{ form.cleaned_data.message|linebreaks }}
-        <p>Стоимость отклика: <strong>{{ fee|floatformat:"-2" }} ₽</strong>.</p>
-        <p>Демобаланс: {{ balance|floatformat:"-2" }} ₽</p>
-        {% if error %}<p class="alert alert-danger" role="alert">{{ error }}</p>{% endif %}
-        {% if shortfall %}
-          <p class="alert alert-warning">Не хватает {{ shortfall|floatformat:"-2" }} ₽.</p>
-          <button class="outline" type="submit" name="action" value="fund">Пополнить демобаланс</button>
-        {% endif %}
-        <div>
-          <button class="outline" type="submit" name="action" value="edit">Вернуться к редактированию</button>
-          <button class="primary" type="submit" name="action" value="send"{% if shortfall %} disabled{% endif %}>Отправить отклик</button>
-        </div>
-      {% else %}
-        {% include "includes/form_errors.html" %}
-        {% include "includes/form_field.html" with field=form.role %}
-        {% include "includes/form_field.html" with field=form.message %}
-        {% include "includes/form_field.html" with field=form.amount %}
-        <p class="note">Стоимость отклика будет показана перед отправкой.</p>
-        <button class="primary" type="submit">Продолжить</button>
-      {% endif %}
-    </form>
-  {% endif %}
-  <aside class="panel"><h2>{{ task.title }}</h2><p>{{ task.city }} · {{ task.deadline|date:"d.m.Y" }}</p></aside>
+  <form class="stack" method="post" action="{% url 'task_apply' task.id %}" data-submit-form novalidate>
+    {% csrf_token %}
+    {% include "includes/form_errors.html" %}
+    {% include "includes/form_field.html" with field=form.role %}
+    {% include "includes/form_field.html" with field=form.message %}
+    {% include "includes/form_field.html" with field=form.amount %}
+
+    <button class="primary" type="submit">Отправить отклик</button>
+  </form>
+  <aside class="panel"><img class="aside-photo" src="{% static 'img/' %}{{ task.image }}" alt="Референс задания"><h2>{{ task.title }}</h2><p>{{ task.city }} · {{ task.date }}</p></aside>
 </div>
 {% endblock %}

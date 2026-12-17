@@ -1,5 +1,6 @@
 from django import forms
 
+from catalog.models import CreatorCategory
 from .models import Task
 
 
@@ -11,6 +12,24 @@ class TaskForm(forms.ModelForm):
         label="Дата съёмки",
         widget=forms.DateInput(format="%Y-%m-%d", attrs={**TEXT, "type": "date"}),
     )
+    requirements = forms.CharField(label="Условия и ожидаемый результат", widget=forms.Textarea(attrs={**TEXT, "rows": 4}))
+
+    class Meta:
+        model = Task
+        fields = ("title", "description", "city", "requirements", "reference", "date")
+        widgets = {
+            "title": forms.TextInput(attrs=TEXT),
+            "description": forms.Textarea(attrs={**TEXT, "rows": 5}),
+            "city": forms.TextInput(attrs=TEXT),
+            "reference": forms.URLInput(attrs=TEXT),
+        }
+
+
+class PositionForm(forms.Form):
+    category = forms.ModelChoiceField(
+        label="Специальность", queryset=CreatorCategory.objects.all(),
+        empty_label="Выберите", widget=forms.Select(attrs={"class": "field form-select"}),
+    )
     count = forms.IntegerField(
         label="Количество участников",
         initial=1,
@@ -18,60 +37,33 @@ class TaskForm(forms.ModelForm):
         max_value=20,
         widget=forms.NumberInput(attrs=TEXT),
     )
-    budget = forms.IntegerField(
+    budget = forms.DecimalField(
         label="Бюджет на работу, ₽",
         min_value=0,
-        max_value=9_999_999_999,
-        widget=forms.NumberInput(attrs={**TEXT, "step": "1"}),
+        max_digits=12, decimal_places=2,
+        widget=forms.NumberInput(attrs={**TEXT, "step": "0.01"}),
     )
 
-    class Meta:
-        model = Task
-        fields = (
-            "title", "description", "city", "requirements", "reference",
-            "category", "count", "date", "budget",
-        )
-        widgets = {
-            "title": forms.TextInput(attrs=TEXT),
-            "description": forms.Textarea(attrs={**TEXT, "rows": 5}),
-            "city": forms.TextInput(attrs=TEXT),
-            "requirements": forms.Textarea(attrs={**TEXT, "rows": 4}),
-            "reference": forms.URLInput(attrs=TEXT),
-            "category": forms.Select(attrs={"class": "field form-select"}),
-        }
 
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.fields["category"].empty_label = "Выберите"
+class BasePositions(forms.BaseFormSet):
+    def clean(self):
+        if any(self.errors):
+            return
+        categories = [form.cleaned_data["category"] for form in self.forms if form.cleaned_data]
+        if len(set(categories)) != len(categories):
+            raise forms.ValidationError("Для одной специальности укажите общее количество участников.")
 
-class PublicationForm(forms.Form):
-    publication_key = forms.UUIDField(widget=forms.HiddenInput)
+
+Positions = forms.formset_factory(PositionForm, formset=BasePositions, extra=0, min_num=1,
+                                validate_min=True, max_num=20, validate_max=True, absolute_max=20)
 
 
 class ApplyForm(forms.Form):
-    role = forms.CharField(label="Специальность", disabled=True, widget=forms.TextInput(attrs=TEXT))
-    message = forms.CharField(
-        label="Сообщение организатору",
-        widget=forms.Textarea(attrs={**TEXT, "rows": 5}),
-    )
-    amount = forms.IntegerField(
-        label="Предлагаемая сумма, ₽",
-        min_value=0,
-        max_value=9_999_999_999,
-        widget=forms.NumberInput(attrs={**TEXT, "step": "1"}),
-    )
+    role = forms.ChoiceField(label="Специальность", choices=[], widget=forms.Select(attrs={"class": "field form-select"}))
+    message = forms.CharField(label="Сообщение организатору", widget=forms.Textarea(attrs={**TEXT, "rows": 5}))
+    amount = forms.DecimalField(label="Предлагаемая сумма, ₽", min_value=0, max_digits=12, decimal_places=2,
+                                widget=forms.NumberInput(attrs={**TEXT, "min": "0", "step": "0.01"}))
 
-    def __init__(self, *args, task, **kwargs):
+    def __init__(self, *args, task=None, **kwargs):
         super().__init__(*args, **kwargs)
-        self.task = task
-        self.initial["role"] = task.category.name
-
-    def clean_amount(self):
-        amount = self.cleaned_data["amount"]
-        if not self.task.budget_min <= amount <= self.task.budget_max:
-            raise forms.ValidationError("Укажите сумму в пределах бюджета задания.")
-        return amount
-
-
-class ApplicationConfirmationForm(forms.Form):
-    review_key = forms.UUIDField(widget=forms.HiddenInput)
+        self.fields["role"].choices = [("", "Выберите позицию"), *[(role[0], role[0]) for role in task["roles"]]] if task else []

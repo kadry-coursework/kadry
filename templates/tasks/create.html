@@ -1,11 +1,12 @@
 {% extends "base.html" %}
-{% block title %}Создать задание{% endblock %}
+{% block title %}{% if editing %}Редактировать задание{% else %}Создать задание{% endif %}{% endblock %}
 {% block content %}
-<a class="backlink" href="{% url 'tasks' %}">← Задания</a>
+<section class="detail-page">
+<a class="backlink" href="{% if editing %}{% url 'room' %}?task={{ editing }}{% else %}{% url 'mine' %}{% endif %}">{% if editing %}← К заданию{% else %}← Мои задания{% endif %}</a>
 <div class="eyebrow">Новое сотрудничество</div>
-<h1 class="page-title">Создать задание.</h1>
-<p class="lede">Опишите идею, бюджет и специалиста, которого ищете.</p>
-<form class="formgrid" method="post" action="{% url 'task_create' %}" data-submit-form novalidate>
+<h1 class="page-title">{% if editing %}Редактировать задание{% else %}Создать задание{% endif %}.</h1>
+<p class="lede">Опишите идею, бюджет и специалистов, которых ищете.</p>
+<form class="formgrid" method="post"  data-submit-form novalidate>
   {% csrf_token %}
   <div class="stack">
     {% include "includes/form_errors.html" %}
@@ -17,11 +18,18 @@
   </div>
   <aside class="panel stack">
     <h2>Кого ищем</h2>
-    {% include "includes/form_field.html" with field=form.category %}
-    {% include "includes/form_field.html" with field=form.count %}
-    {% include "includes/form_field.html" with field=form.budget %}
-    <p class="note">Публикационный сбор рассчитывает сервер и показывает отдельно от бюджета до подтверждения публикации.</p>
-    <button class="primary" type="submit">Продолжить</button>
+    <p>Укажите специальности и количество участников.</p>
+    {{ positions.management_form }}
+    {{ positions.non_form_errors }}
+    <div id="positions" class="stack">
+      {% for row in positions %}{% include "includes/position.html" %}{% endfor %}
+    </div>
+    <template id="new-position">{% include "includes/position.html" with row=positions.empty_form %}</template>
+    <button class="outline" type="button" id="add-position">+ Добавить специальность</button>
+    <button class="primary" type="submit">{% if editing %}Сохранить изменения{% else %}Опубликовать задание{% endif %}</button>
+    <a class="outline" href="{% if editing %}{% url 'room' %}?task={{ editing }}{% else %}{% url 'mine' %}{% endif %}">Отмена</a>
   </aside>
 </form>
+</section>
 {% endblock %}
+{% block extra_scripts %}{% load static %}<script defer src="{% static 'js/positions.js' %}"></script>{% endblock %}
