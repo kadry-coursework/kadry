@@ -1,14 +1,21 @@
 from django import forms
 from django.contrib import admin
 
-from .models import Task, TaskApplication
+from .models import Task, TaskApplication, TaskPosition
+
+
+class PositionInline(admin.TabularInline):
+    model = TaskPosition
+    extra = 0
+    min_num = 1
 
 
 @admin.register(Task)
 class TaskAdmin(admin.ModelAdmin):
-    list_display = ("title", "author", "category", "deadline", "published_at", "created_at")
-    list_filter = ("category",)
-    list_select_related = ("author", "category")
+    inlines = [PositionInline]
+    list_display = ("title", "author", "status", "deadline", "published_at", "created_at")
+    list_filter = ("status", "positions__category")
+    list_select_related = ("author",)
     search_fields = ("title", "author__nickname")
 
 class TaskApplicationAdminForm(forms.ModelForm):
@@ -17,28 +24,17 @@ class TaskApplicationAdminForm(forms.ModelForm):
         fields = ("message", "amount")
         labels = {"amount": "Предлагаемая сумма, ₽"}
 
-    def clean_amount(self):
-        amount = self.cleaned_data["amount"]
-        if "amount" in self.changed_data:
-            if amount != amount.to_integral_value():
-                raise forms.ValidationError("Укажите сумму в целых рублях.")
-            task = self.instance.task
-            if not task.budget_min <= amount <= task.budget_max:
-                raise forms.ValidationError("Укажите сумму в пределах бюджета задания.")
-        return amount
-
-
 @admin.register(TaskApplication)
 class TaskApplicationAdmin(admin.ModelAdmin):
     form = TaskApplicationAdminForm
     fields = ("task_title", "creator_nickname", "created_at", "message", "amount")
     readonly_fields = ("task_title", "creator_nickname", "created_at")
     list_display = ("task_title", "creator_nickname", "amount", "created_at")
-    list_filter = ("created_at", "task__category")
-    list_select_related = ("task", "creator__user")
-    search_fields = ("task__title", "creator__user__nickname")
+    list_filter = ("created_at", "position__category")
+    list_select_related = ("position__task", "creator__user")
+    search_fields = ("position__task__title", "creator__user__nickname")
 
-    @admin.display(description="Задание", ordering="task__title")
+    @admin.display(description="Задание", ordering="position__task__title")
     def task_title(self, obj):
         return obj.task.title
 

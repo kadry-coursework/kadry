@@ -1,6 +1,6 @@
 from django.contrib import admin
 
-from .models import CreatorCategory, CreatorProfile, Service
+from .models import CreatorCategory, CreatorProfile, PortfolioWork, PortfolioPhoto, Service
 
 
 @admin.register(CreatorCategory)
@@ -11,9 +11,9 @@ class CreatorCategoryAdmin(admin.ModelAdmin):
 
 @admin.register(CreatorProfile)
 class CreatorProfileAdmin(admin.ModelAdmin):
-    list_display = ("user", "category", "city")
-    list_filter = ("category",)
-    list_select_related = ("user", "category")
+    list_display = ("user", "city")
+    list_filter = ("specialties",)
+    list_select_related = ("user",)
     search_fields = ("user__nickname", "city")
 
 
@@ -23,3 +23,6 @@ class ServiceAdmin(admin.ModelAdmin):
     list_filter = ("is_active",)
     list_select_related = ("profile__user",)
     search_fields = ("title", "profile__user__nickname")
+
+admin.site.register(PortfolioWork)
+admin.site.register(PortfolioPhoto)
