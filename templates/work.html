@@ -1,0 +1,41 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Портфолио{% endblock %}
+{% block content %}
+<section class="detail-page">
+{% if project %}
+  <a class="backlink" href="{% url 'gallery' %}">← Работы других</a>
+  <h1 class="page-title">{{ project.title }}</h1>
+  {% include "includes/work_details.html" with work=project %}
+{% else %}
+  <a class="backlink" href="{% url 'profile' %}">← Мой профиль</a>
+  {% if form %}
+    <h1 class="page-title">{% if pk %}Изменить{% else %}Добавить{% endif %} работу</h1>
+    <form class="panel stack" method="post" enctype="multipart/form-data">
+      {{ form.non_field_errors }}
+      {% csrf_token %}
+      {% for field in form %}{% include "includes/form_field.html" %}{% endfor %}
+      <p class="note">До 4 кадров вместе с обложкой. JPG, PNG или WebP до 10 МБ на файл. Если обложку не выбрать, ей станет первый кадр.</p>
+      <button class="primary" type="submit">{% if pk %}Сохранить изменения{% else %}Опубликовать работу{% endif %}</button>
+      {% if pk %}<button class="primary delete-work" type="button" data-dialog="deleteWork">Удалить работу</button>{% endif %}
+    </form>
+    {% if pk %}
+      <dialog id="deleteWork" aria-labelledby="deleteWorkTitle">
+        <h2 id="deleteWorkTitle">Удалить работу?</h2>
+        <p>«{{ form.initial.title }}» исчезнет из портфолио. Отменить удаление будет нельзя.</p>
+        <form method="post" action="{% url 'work_delete' pk %}" class="profilemenu">
+          {% csrf_token %}
+          <button type="button" class="outline" autofocus onclick="this.closest('dialog').close()">Отмена</button>
+          <button type="submit" class="primary delete-work">Удалить</button>
+        </form>
+      </dialog>
+    {% endif %}
+  {% else %}
+    <article class="panel stack">
+      <h1>{{ work.title }}</h1>
+      {% include "includes/work_details.html" %}
+      <a class="outline" href="{% url 'work_edit' pk %}">Изменить работу</a>
+    </article>
+  {% endif %}
+{% endif %}
+</section>
+{% endblock %}

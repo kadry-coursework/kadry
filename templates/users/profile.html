@@ -1,51 +1,71 @@
-{% extends "base.html" %}
+{% extends "base.html" %}{% load static %}
 {% block title %}Мой профиль{% endblock %}
 {% block content %}
-<section class="view">
-  <div class="eyebrow">Личное пространство</div>
+<section class="view" id="workspace">
+  <form method="post" action="{% url 'logout' %}" class="profile-exit">{% csrf_token %}<button class="outline">Выйти</button></form>
+  <div class="eyebrow">{{ mode_label }}</div>
   <h1>Мой профиль.</h1>
-  <p>@{{ user.nickname }} · {{ user.get_account_type_display }}</p>
-  <div class="panel">
-    <p>Демобаланс: <strong>{{ balance|floatformat:"-2" }} ₽</strong></p>
-    <a class="outline btn-like" href="{% url 'wallet_top_up' %}">Пополнить демобаланс ↗</a>
+  <div class="cp-links">
+    <a href="{% url 'dashboard' %}">← На главную</a>
+    <a href="{% url 'mine' %}">Мои задания ↗</a>
+    {% if account_mode == 'creator' %}<a href="{% url 'applications' %}">Мои отклики ↗</a>{% endif %}
   </div>
-  {% if form %}
-    <p class="lede">Расскажите о себе, чтобы участники проектов могли узнать вашу специализацию и опыт.</p>
-    <div class="formgrid">
-      <form class="panel stack" method="post" action="{% url 'profile' %}" data-submit-form novalidate>
-        <h2>Данные профиля</h2>
-        {% csrf_token %}
-        {% include "includes/form_errors.html" %}
-        {% include "includes/form_field.html" with field=form.category %}
-        {% include "includes/form_field.html" with field=form.city %}
-        {% include "includes/form_field.html" with field=form.description %}
-        <button class="primary" type="submit">Сохранить профиль</button>
-      </form>
-      <aside class="panel stack">
-        <h2>Услуги и работы</h2>
-        {% if creator %}
-          <a class="outline btn-like" href="{% url 'creator_detail' creator.pk %}">Публичный профиль ↗</a>
-          {% for service in services %}
-            <div class="service">
-              <strong>{{ service.title }}</strong>
-              {% if not service.is_active %}<span class="note">Скрыта</span>{% endif %}
-              <a href="{% url 'service_edit' service.pk %}">Редактировать</a>
-            </div>
-          {% empty %}
-            <p>Услуг пока нет.</p>
-          {% endfor %}
-          <a class="outline btn-like" href="{% url 'service_create' %}">Добавить услугу ↗</a>
-        {% else %}
-          <p>Сохраните профиль, чтобы добавить услугу.</p>
-        {% endif %}
-      </aside>
+  <article class="cp">
+    <div class="cp-head">
+      {% if person.avatar %}
+        <img class="cp-photo" src="{{ person.avatar.url }}" alt="Фото профиля">
+      {% else %}
+        <div class="cp-photo">{{ person.nick|first|upper }}</div>
+      {% endif %}
+      <div class="cp-id cp-row"><span>@{{ person.nick }}</span><a class="outline" href="{% url 'profile_edit' %}">Редактировать</a></div>
+      <h2>{% if person.first_name or person.last_name %}{{ person.first_name }} {{ person.last_name }}{% else %}{{ person.nick }}{% endif %}</h2>
+      <div class="cp-meta">
+        <em>{% if account_mode == 'creator' %}{{ person.specialties|join:", " }}{% else %}{{ person.company }}{% endif %}</em>
+        <div>{{ person.city }} <button data-section="reviews">{% if rating %}★ {{ rating|floatformat:1 }}{% else %}Пока нет оценок{% endif %}</button></div>
+      </div>
+      <div class="cp-bio">{{ person.bio }}</div>
     </div>
-  {% else %}
-    <div class="panel">
-      <h2>Аккаунт заказчика</h2>
-      <p>{{ user.email }}</p>
-      <a class="outline btn-like" href="{% url 'creators' %}">Открыть каталог креаторов ↗</a>
-    </div>
-  {% endif %}
+    <nav class="cp-tabs" aria-label="Разделы профиля">
+      {% if account_mode == 'creator' %}
+        <button data-section="portfolio" aria-controls="portfolio">Портфолио</button>
+        <button data-section="services" aria-controls="services">Услуги</button>
+      {% endif %}
+      <button data-section="reviews" aria-controls="reviews">Отзывы</button>
+    </nav>
+    {% if account_mode == 'creator' %}
+    <section id="portfolio">
+      <h2>Портфолио</h2>
+      <div class="cp-grid">
+        <a class="cp-add" href="{% url 'work_new' %}"><strong>＋</strong>Добавить работу</a>
+        {% for work in works %}
+        <div>
+          <a href="{% url 'my_work' work.id %}">
+            {% if work.preview %}<img src="{{ work.preview }}" alt="{{ work.title }}">{% else %}<span class="work-link">Материалы ↗</span>{% endif %}
+          </a>
+          <div class="cp-row">
+            <a href="{% url 'my_work' work.id %}"><b>{{ work.title }}</b></a>
+            <a class="cp-dot" href="{% url 'work_edit' work.id %}" aria-label="Изменить работу {{ work.title }}">•••</a>
+          </div>
+          <span>{{ work.genre }}</span>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+    <section id="services" hidden>
+      <div class="cp-row"><h2>Услуги</h2><a class="outline" href="{% url 'service_create' %}">+ Добавить услугу</a></div>
+      {% for offer in services %}
+        <div class="cp-card">
+          <div class="cp-row"><b>{{ offer.title }}</b><a href="{% url 'service_edit' offer.id %}" aria-label="Изменить услугу {{ offer.title }}">•••</a></div>
+          <strong>{{ offer.price }} ₽</strong>{{ offer.description }}
+        </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+    <section id="reviews">
+      <h2>Отзывы</h2>
+      {% include "includes/reviews.html" %}
+    </section>
+  </article>
 </section>
 {% endblock %}
+{% block extra_scripts %}<script defer src="{% static 'js/profile.js' %}"></script>{% endblock %}

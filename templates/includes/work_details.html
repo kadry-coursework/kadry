@@ -1,0 +1,8 @@
+<p>Автор · @{{ work.profile.user.nickname }}</p>
+<p>{{ work.genre }} {% if work.year %}· {{ work.year }}{% endif %}</p>
+{{ work.about|linebreaks }}
+{% if work.role %}<p>{{ work.role }} · {{ work.contribution }}</p>{% endif %}
+<p>Команда · @{{ work.profile.user.nickname }}{% for member in work.team.all %}, @{{ member.nickname }}{% endfor %}</p>
+{% if work.cover %}<img class="work-cover" src="{{ work.cover.url }}" alt="{{ work.title }}">{% endif %}
+<div class="works">{% for photo in work.photos.all %}<figure class="work"><img src="{{ photo.image.url }}" alt="{{ work.title }} · {{ forloop.counter }}"></figure>{% endfor %}</div>
+{% if work.material %}<a href="{{ work.material }}">Открыть материалы ↗</a>{% endif %}

@@ -1,41 +1,8 @@
-{% extends "base.html" %}
-{% block title %}{{ creator.user.get_full_name|default:creator.user.nickname }}{% endblock %}
+{% extends "base.html" %}{% load static %}
+{% block title %}{{ creator.name }}{% endblock %}
 {% block content %}
-<div class="crumb"><a href="{% url 'creators' %}">← Все креаторы</a> / {{ creator.user.get_full_name|default:creator.user.nickname }}</div>
-<div class="profilehero">
-  <div>
-    <div class="eyebrow">Креатор</div>
-    <h1>{{ creator.user.get_full_name|default:creator.user.nickname }}</h1>
-    <div class="profileid">@{{ creator.user.nickname }}</div>
-    <div class="profileheadmeta">{{ creator.category.name }}{% if creator.city %} · {{ creator.city }}{% endif %}</div>
-    {% if creator.description %}{{ creator.description|linebreaks }}{% endif %}
-    <a class="primary btn-like" href="{% url 'task_create' %}">+ Создать задание</a>
-  </div>
-</div>
-<nav class="profiletabs" aria-label="Разделы профиля">
-  <a href="#portfolio">Портфолио</a>
-  <a href="#services">Услуги</a>
-  <a href="#reviews">Отзывы</a>
-</nav>
-<div class="profilebody">
-  <div>
-    <section class="section" id="portfolio"><h2>Портфолио</h2><p>Работ пока нет.</p></section>
-    <section class="section" id="reviews"><h2>Отзывы</h2><p>Отзывов пока нет.</p></section>
-  </div>
-  <aside class="rolebox" id="services">
-    <div class="eyebrow">Условия сотрудничества</div>
-    <h2>Услуги</h2>
-    {% for service in services %}
-      <div class="service">
-        <strong>{{ service.title }}</strong>
-        <span class="money">{% with low=service.min_hourly_rate|stringformat:"d" high=service.max_hourly_rate|stringformat:"d" %}{{ low }}{% if low != high %}–{{ high }}{% endif %}{% endwith %} ₽/ч</span>
-        {% if service.description %}<p>{{ service.description }}</p>{% endif %}
-        </div>
-    {% empty %}
-      <p>Услуг пока нет.</p>
-    {% endfor %}
-    <a class="primary btn-like" href="{% url 'task_create' %}">Создать задание</a>
-    <p class="note">Кнопка не бронирует креатора.</p>
-  </aside>
-</div>
+<div class="crumb"><a href="{% url 'creators' %}">← Все креаторы</a> / {{ creator.name }}</div>
+<div class="profilehero"><div><div class="eyebrow">Креатор / 0{{ creator.id }}</div><h1>{{ creator.name }}</h1><div class="profileid">{{ creator.nick }}</div><div class="profileheadmeta"><span>{{ creator.category }} · {{ creator.city }}</span><span class="rating">{% if creator.rating %}★ {{ creator.rating }}{% else %}Пока нет оценок{% endif %}</span></div><p>{{ creator.bio }}</p>{% if not account_mode or account_mode == 'customer' %}<a class="primary btn-like" data-role="customer" href="{% url 'task_create' %}">+ Создать задание</a>{% endif %}</div><div class="detailimage"><img src="{{ creator.image }}" alt="Фото профиля"></div></div>
+<nav class="profiletabs" aria-label="Разделы профиля"><a href="#portfolio">Портфолио</a><a href="#services">Услуги</a><a href="#reviews">Отзывы</a></nav>
+<div class="profilebody"><div><section class="section" id="portfolio"><h2>Портфолио</h2><div class="works">{% for work in creator.works %}<a class="work" href="{% url 'work_detail' work.pk %}">{% if work.preview %}<img src="{{ work.preview }}" alt="{{ work.title }}">{% endif %}{{ work.title }}</a>{% empty %}<p>Пока нет работ.</p>{% endfor %}</div></section><section class="section" id="reviews"><h2>Отзывы</h2>{% include "includes/reviews.html" with reviews=creator.reviews %}</section></div><aside class="rolebox" id="services"><div class="eyebrow">Условия сотрудничества</div><h2>Услуги</h2>{% for service in creator.services %}<div class="service"><strong>{{ service.0 }}</strong><span class="money">{{ service.1 }}</span></div>{% endfor %}{% if not account_mode or account_mode == 'customer' %}<a class="primary btn-like" data-role="customer" href="{% url 'task_create' %}">Создать задание</a><p class="note">Кнопка не бронирует креатора.</p>{% endif %}</aside></div>
 {% endblock %}
