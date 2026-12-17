@@ -20,7 +20,3 @@
 !tasks/*.py
 !tasks/migrations/
 !tasks/migrations/*.py
-!wallets/
-!wallets/*.py
-!wallets/migrations/
-!wallets/migrations/*.py
