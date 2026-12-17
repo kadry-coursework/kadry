@@ -4,14 +4,14 @@
 <section class="view">
   <div class="eyebrow">Личное пространство</div>
   <h1>Уведомления.</h1>
-  <div class="stack">
+  <div class="stack notification-list">
     {% for notification in notifications %}
       {% with application=notification.application %}
         <article class="panel stack">
           <h2>Отклик на «{{ application.task.title }}»</h2>
           <p>
             @{{ application.creator.user.nickname }} · {{ application.created_at|date:"d.m.Y H:i" }}
-            {% if not notification.read_at %}<span class="badge bg-red-lt">Новое</span>{% endif %}
+            {% if not notification.read_at %}<span class="notification-new">Новое</span>{% endif %}
           </p>
           <form method="post" action="{% url 'notification_open' notification.pk %}">
             {% csrf_token %}
@@ -20,11 +20,9 @@
         </article>
       {% endwith %}
     {% empty %}
-      <div class="panel empty-panel">
-        <h2>Пока ничего нового</h2>
-        <a class="outline btn-like" href="{% url 'dashboard' %}">В моё пространство</a>
-      </div>
+      <p class="lede">Пока ничего нового.</p>
     {% endfor %}
   </div>
+  <a class="outline btn-like" href="{% url 'dashboard' %}">На главную</a>
 </section>
 {% endblock %}

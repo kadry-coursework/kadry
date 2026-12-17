@@ -1,0 +1,33 @@
+{% if channels %}
+<div class="room-chat" data-task="{{ task.id }}" data-default-channel="{{ owner_channel|default:'' }}" data-organizer="{{ organizer|yesno:'yes,no' }}">
+  <aside class="room-channels">
+    <h3>Переписки</h3>
+    {% for person in channels %}
+      <button class="room-channel" data-channel="{{ person.key }}" aria-controls="dialog-{{ person.key }}">
+        {% include "includes/room_avatar.html" %}
+        <span><strong>{{ person.name }}</strong><small>{{ person.role }}</small></span>
+      </button>
+    {% endfor %}
+  </aside>
+  {% for person in channels %}
+    <section class="room-dialog" data-url="{% url 'chat_history' person.key %}" id="dialog-{{ person.key }}" aria-label="{{ person.name }}" hidden>
+      <div class="room-chat-head">
+        {% include "includes/room_avatar.html" %}
+        <div><strong>{{ person.name }}</strong><small>{{ person.role }}</small></div>
+      </div>
+      <div class="room-messages" role="log" aria-label="История сообщений" tabindex="0">
+      </div>
+      {% if not task.completed %}
+      <form class="room-composer" method="post">
+        {% csrf_token %}
+        <input name="message" aria-label="Написать сообщение" class="field" placeholder="Написать сообщение…" autocomplete="off" required maxlength="2000">
+        <button class="primary">Отправить ↗</button>
+      </form>
+      {% endif %}
+    </section>
+  {% endfor %}
+</div>
+<p class="note" role="status" id="chatNote"></p>
+{% else %}
+<div class="room-empty"><h2>Пока нет переписок</h2><p>Чаты появятся после формирования команды.</p><a class="outline" href="#team">Перейти к команде</a></div>
+{% endif %}

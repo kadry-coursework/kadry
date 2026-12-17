@@ -1,6 +1,84 @@
 {% extends "base.html" %}{% load static %}
-{% block title %}Команда задания{% endblock %}
+{% block title %}{{ task.title }}{% endblock %}
 {% block content %}
-<section class="room-page"><a class="backlink" href="{% url 'mine' %}">← Мои задания</a><div class="eyebrow">Организую / демонстрация</div><h1>{{ task.title }}</h1><p>{{ task.city }} · {{ task.date }}</p><nav class="room-tabs"><a href="#about">О задании</a><a href="#team">Команда</a><a href="#chat">Общение</a></nav><section id="about" class="room-about"><div><img class="room-cover" src="{% static 'img/' %}{{ task.image }}" alt="Референс"><h2>Идея задания</h2><p>{{ task.description }}</p><h2>Детали</h2><p>{{ task.requirements }}</p></div><aside class="panel"><h2>Кого ищем</h2>{% for role in task.roles %}<div class="listrow"><span>{{ role.0 }}</span><span>{{ role.1 }} чел.</span></div>{% endfor %}</aside></section><section id="team" class="section"><h2>Команда задания</h2><p>Состав появится после подключения откликов и приглашений.</p></section><section id="chat" class="section"><h2>Общение</h2><p>Чат откроется после серверного выбора кандидата.</p></section></section>
+<section class="view" id="workspace">
+  <section class="room-page{% if task.completed %} completed-team{% endif %}">
+    <a class="backlink" href="{% url 'mine' %}{% if task.completed %}?status=completed{% endif %}">← {% if task.completed %}Завершённые задания{% else %}Мои задания{% endif %}</a>
+    <div class="room-heading">
+      <div class="eyebrow">{% if organizer %}Организую{% else %}Участвую{% endif %}</div>
+      <h1>{{ task.title }}</h1>
+      {% if can_manage %}
+        <a class="primary" href="{% url 'task_create' %}?edit={{ task.id }}">Редактировать задание</a>
+        <form method="post" onsubmit="return confirm('Перенести задание в завершённые?')">
+          {% csrf_token %}<button class="outline" name="action" value="complete">Завершить задание</button>
+        </form>
+      {% elif task.completed %}<p>Завершено</p>{% endif %}
+      <p>{{ task.city }} · {{ task.date }}</p>
+    </div>
+    <nav class="room-tabs" aria-label="Разделы задания">
+      <button aria-controls="about">О задании</button>
+      <button aria-controls="team">Команда</button>
+      <button aria-controls="chat">Общение</button>
+    </nav>
+    <section id="about">
+      <div class="room-about{% if organizer %} organizer-overview{% endif %}">
+        <div>
+          <img class="room-cover" src="{% static 'img/' %}{{ task.image }}" alt="Референс задания">
+          <h2>Идея задания</h2><p>{{ task.description }}</p>
+          {% if task.reference %}<a href="{{ task.reference }}">Дополнительные референсы ↗</a>{% endif %}
+          <h2>Детали</h2><p>{{ task.requirements }}</p>
+        </div>
+        <aside class="panel room-summary">
+          <h2>Кого ищем</h2>
+          {% for role in task.roles %}<div class="listrow"><span>{{ role.0 }}</span><span>{{ role.1 }} чел.</span></div>{% endfor %}
+          <a class="primary" href="#team">Перейти к команде ↗</a>
+        </aside>
+      </div>
+    </section>
+    <section id="team" hidden>
+      {% if applications %}
+        <div class="room-section-head"><h2>Отклики</h2></div>
+        {% for reply in applications %}
+          <article id="application-{{ reply.pk }}" class="panel stack">
+            <h3>@{{ reply.creator.user.nickname }} · {{ reply.amount }} ₽</h3>
+            <p>{{ reply.position.category }} · {{ reply.get_status_display }}</p>
+            {{ reply.message|linebreaks }}
+            <a href="{% url 'creator_detail' reply.creator_id %}">Профиль ↗</a>
+            {% if can_manage and reply.status == "pending" %}
+              <form method="post">{% csrf_token %}<button class="primary" name="accept" value="{{ reply.pk }}">Принять в команду</button></form>
+            {% endif %}
+          </article>
+        {% endfor %}
+      {% endif %}
+      <div class="room-section-head"><h2>Команда задания</h2><span>{{ team|length }} участн. с организатором</span></div>
+      <div class="room-team">
+        {% for person in team %}
+          <div class="room-person">
+            {% include "includes/room_avatar.html" %}
+            <div class="room-person-info"><strong>{{ person.name }}</strong><small>{{ person.role }}</small></div>
+            {% if person.creator_id %}<a class="room-small" href="{% url 'creator_detail' person.creator_id %}">Профиль ↗</a>{% endif %}
+            {% if task.completed and not person.self %}
+              <details class="team-review-card">
+                <summary class="outline">{% if person.review %}Редактировать отзыв{% else %}Оставить отзыв{% endif %}</summary>
+                <form method="post" class="stack">
+                  {% csrf_token %}
+                  <label>Оценка<select name="rating" class="field" required>
+                    <option value="">Выберите оценку</option>
+                    {% for score in "54321" %}<option value="{{ score }}" {% if person.review.rating|stringformat:"s" == score %}selected{% endif %}>{{ score }}</option>{% endfor %}
+                  </select></label>
+                  <label>Отзыв<textarea class="field" name="text" maxlength="1000" required>{{ person.review.text }}</textarea></label>
+                  <button class="primary" name="review" value="{{ person.uid }}">Сохранить отзыв</button>
+                </form>
+              </details>
+            {% elif not person.self %}<button class="outline room-small" data-write="{{ person.key }}">Написать</button>{% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    <section id="chat" hidden>
+      {% include "orders/chat.html" %}
+    </section>
+  </section>
+</section>
 {% endblock %}
-
+{% block extra_scripts %}<script defer src="{% static 'js/room.js' %}"></script>{% endblock %}

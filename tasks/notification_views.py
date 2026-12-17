@@ -8,7 +8,7 @@ from .models import ApplicationNotification
 
 
 def notifications_for(user):
-    return ApplicationNotification.objects.filter(application__task__author=user)
+    return ApplicationNotification.objects.filter(application__position__task__author=user)
 
 
 def unread_notifications(request):
@@ -23,7 +23,7 @@ def unread_notifications(request):
 @require_safe
 def notifications(request):
     received = notifications_for(request.user).select_related(
-        "application__task", "application__creator__user",
+        "application__position__task", "application__creator__user",
     )
     return render(request, "orders/notifications.html", {"notifications": received})
 
@@ -32,9 +32,9 @@ def notifications(request):
 @require_POST
 def open_notification(request, pk):
     received = notifications_for(request.user)
-    notification = get_object_or_404(received.select_related("application"), pk=pk)
+    notification = get_object_or_404(received.select_related("application__position"), pk=pk)
     if notification.read_at is None:
         received.filter(pk=pk, read_at__isnull=True).update(read_at=timezone.now())
     application = notification.application
-    url = reverse("task_applications", kwargs={"pk": application.task_id})
+    url = reverse("room", query={"task": application.task_id})
     return redirect(f"{url}#application-{application.pk}")
