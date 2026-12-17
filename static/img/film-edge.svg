@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 19 240" preserveAspectRatio="none">
+  <defs>
+    <pattern id="holes" width="19" height="20" patternUnits="userSpaceOnUse">
+      <rect x="5" y="4" width="9" height="12" rx="2" fill="#bbaea4"/>
+    </pattern>
+  </defs>
+  <rect width="19" height="240" fill="url(#holes)"/>
+</svg>

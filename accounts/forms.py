@@ -53,7 +53,7 @@ class RegistrationForm(forms.Form):
         help_text="От 3 до 50 символов. Латинские буквы, цифры, точка, дефис и подчёркивание.",
         widget=forms.TextInput(attrs={"class": "field form-control", "autocomplete": "username"}),
     )
-    account_type = forms.ChoiceField(
+    mode = forms.ChoiceField(
         label="Тип аккаунта",
         choices=User.AccountType.choices,
         initial=User.AccountType.CUSTOMER,

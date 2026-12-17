@@ -5,45 +5,50 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Кадры{% endblock %} — творческое сотрудничество</title>
-  <link rel="stylesheet" href="{% static 'vendor/tabler/css/tabler.min.css' %}">
+  <link rel="icon" href="{% static 'img/asset-36.png' %}">
   <link rel="stylesheet" href="{% static 'css/prototype.css' %}">
   <link rel="stylesheet" href="{% static 'css/site.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body class="{{ page_class|default:'' }}">
-  {% with current=request.resolver_match.url_name %}
-  <header class="site-header">
-    <a class="brand" href="{% url 'home' %}" aria-label="Кадры — главная"><img src="{% static 'img/asset-06.png' %}" alt="кадры."></a>
-    <nav class="site-nav" aria-label="Основная навигация">
-      <a href="{% url 'tasks' %}" {% if current == 'tasks' or current == 'task_detail' or current == 'task_apply' %}aria-current="page"{% endif %}>Задания</a>
-      <a href="{% url 'creators' %}" {% if current == 'creators' or current == 'creator_detail' %}aria-current="page"{% endif %}>Креаторы</a>
-      {% if user.is_authenticated %}
-        <a href="{% url 'dashboard' %}" {% if current == 'dashboard' %}aria-current="page"{% endif %}>Моё пространство</a>
-        <a href="{% url 'mine' %}" {% if current == 'mine' or current == 'room' %}aria-current="page"{% endif %}>Мои задания</a>
-        <a href="{% url 'messages' %}" {% if current == 'messages' %}aria-current="page"{% endif %}>Сообщения</a>
-        <a href="{% url 'notifications' %}" {% if current == 'notifications' %}aria-current="page"{% endif %}>
-          Уведомления
-          {% if unread_application_count %}<span class="badge bg-red-lt" aria-label="Непрочитанных: {{ unread_application_count }}">{{ unread_application_count }}</span>{% endif %}
-        </a>
-        <a href="{% url 'profile' %}" {% if current == 'profile' or current == 'service_create' or current == 'service_edit' %}aria-current="page"{% endif %}>Профиль: {{ user.nickname }}</a>
-        <form method="post" action="{% url 'logout' %}" class="nav-logout">{% csrf_token %}<button type="submit">Выйти</button></form>
-      {% else %}
-        <a href="{% url 'login' %}" {% if current == 'login' %}aria-current="page"{% endif %}>Войти</a>
-        <a href="{% url 'register' %}" {% if current == 'register' %}aria-current="page"{% endif %}>Регистрация</a>
-      {% endif %}
+<body class="{% if user.is_authenticated %}signed-in {% endif %}{{ page_class|default:'' }}">
+  <header>
+    <a class="brand" id="brand" href="{% url 'home' %}" aria-label="Кадры — главная"><img src="{% static 'img/asset-36.png' %}" alt="кадры."></a>
+    <nav class="nav" id="mainnav" aria-label="Основная навигация">
+    {% if user.is_authenticated %}
+      <a class="iconbtn" href="{% url 'messages' %}" title="Сообщения" aria-label="Сообщения"><svg viewBox="0 0 24 24"><path d="M4 4h16v13H9l-5 4z"/></svg></a>
+      <a class="iconbtn notification-bell" href="{% url 'notifications' %}" title="Уведомления" aria-label="Уведомления{% if unread_application_count %}, непрочитанных: {{ unread_application_count }}{% endif %}"><svg viewBox="0 0 24 24"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5zM10 20h4"/></svg>{% if unread_application_count %}<span class="notification-count" aria-hidden="true">{{ unread_application_count }}</span>{% endif %}</a>
+      <a class="iconbtn" href="{% url 'profile' %}" title="Профиль" aria-label="Профиль"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></a>
+    {% else %}
+      <div class="nav-left">
+        <a href="{% url 'creators' %}" data-catalog="creators">Креаторы</a>
+        <a href="{% url 'tasks' %}" data-catalog="tasks">Задания</a>
+        <a href="{% url 'home' %}#landing-about">О платформе</a>
+      </div>
+      <div class="nav-right">
+        <button class="plain-link" data-auth="login">Войти</button>
+        <button class="plain-link" data-auth="register">Создать аккаунт ↗</button>
+      </div>
+    {% endif %}
     </nav>
   </header>
-  {% endwith %}
   <main class="wrap site-main">
-    {% if preview %}<div class="alert alert-info" role="status">Демонстрационные данные. Формы в этом режиме не сохраняют изменения.</div>{% endif %}
     {% for message in messages %}<div class="alert {% if 'error' in message.tags %}alert-danger{% else %}alert-{{ message.tags|default:'info' }}{% endif %}" role="status">{{ message }}</div>{% endfor %}
     {% block content %}{% endblock %}
     <footer class="foot">
-      <a class="footer-brand" href="{% url 'home' %}"><img src="{% static 'img/asset-06.png' %}" alt="кадры."></a>
-      <div class="footerlinks"><a href="{% url 'creators' %}">Креаторы</a><a href="{% url 'tasks' %}">Задания</a>{% if preview %}{% endif %}</div>
+      <a class="footer-brand" href="{% url 'home' %}"><img src="{% static 'img/asset-36.png' %}" alt="кадры."></a>
+      <div class="footerlinks">
+        {% if user.is_authenticated %}
+          <button class="plain-link" data-dialog="aboutInfo">О платформе</button>
+        {% else %}
+          <a href="{% url 'home' %}#landing-about">О платформе</a>
+        {% endif %}
+        <button class="plain-link" data-dialog="contactInfo">Контакты</button>
+      </div>
     </footer>
   </main>
-  <script src="{% static 'vendor/tabler/js/tabler.min.js' %}"></script>
+  <dialog id="aboutInfo"><button class="close" aria-label="Закрыть">×</button><h2>О платформе</h2><p>«Кадры» — пространство творческого сотрудничества, где идеи находят своих людей.</p><a class="outline" href="{% url 'creators' %}">Смотреть креаторов</a></dialog>
+  <dialog id="contactInfo"><button class="close" aria-label="Закрыть">×</button><h2>Контакты</h2><p>Telegram · <a href="https://t.me/igrikexe" target="_blank" rel="noopener noreferrer">@igrikexe</a></p></dialog>
+  {% if not user.is_authenticated %}{% include "includes/auth.html" %}{% endif %}
   <script src="{% static 'js/site.js' %}" defer></script>
   {% block extra_scripts %}{% endblock %}
 </body>
