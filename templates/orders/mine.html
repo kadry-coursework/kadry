@@ -29,7 +29,7 @@
       <article class="my-card">
         <div class="my-card-main">
           <div>
-            <div class="my-card-status">{% if applications %}{{ task.reply.status }} · {{ task.reply.role }} · {{ task.reply.amount }} ₽{% elif completed %}Завершено{% elif organizer %}Сбор команды{% else %}В команде{% endif %}</div>
+            <div class="my-card-status">{% if applications %}{{ task.reply.status }} · {{ task.reply.role }} · {{ task.reply.amount|floatformat:"0" }} ₽{% elif completed %}Завершено{% elif organizer %}Сбор команды{% else %}В команде{% endif %}</div>
             <a class="my-card-name" href="{% url 'task_detail' task.id %}">{{ task.title }}</a>
             <div class="my-card-meta">{{ task.city }} · {{ task.date }}</div>
           </div>

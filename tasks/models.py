@@ -3,8 +3,9 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.dispatch import receiver
 
-from catalog.models import CreatorCategory, CreatorProfile
+from catalog.models import CreatorCategory, CreatorProfile, remove_photo_after_commit
 
 
 class Task(models.Model):
@@ -26,7 +27,6 @@ class Task(models.Model):
     city = models.CharField("Город", max_length=100)
     deadline = models.DateField("Дата съёмки")
     requirements = models.TextField("Условия и ожидаемый результат", blank=True)
-    reference = models.URLField("Ссылка на референсы", blank=True)
     created_at = models.DateTimeField("Создано", auto_now_add=True)
     published_at = models.DateTimeField("Опубликовано", null=True, blank=True, db_index=True, editable=False)
 
@@ -38,6 +38,14 @@ class Task(models.Model):
         ordering = ["-created_at", "-pk"]
         verbose_name = "Задание"
         verbose_name_plural = "Задания"
+
+
+class TaskPhoto(models.Model):
+    task = models.ForeignKey(Task, on_delete=models.CASCADE, related_name="photos")
+    image = models.ImageField(upload_to="tasks/")
+
+    class Meta:
+        ordering = ["pk"]
 
 
 class TaskPosition(models.Model):
@@ -159,3 +167,9 @@ class Review(models.Model):
             models.CheckConstraint(condition=models.Q(rating__range=(1, 5)), name="review_rating_range"),
             models.CheckConstraint(condition=~models.Q(author=models.F("recipient")), name="no_self_review"),
         ]
+
+
+@receiver(models.signals.post_delete, sender=Task)
+@receiver(models.signals.post_delete, sender=TaskPhoto)
+def cleanup_task_photo(sender, instance, **kwargs):
+    remove_photo_after_commit(instance.cover if sender is Task else instance.image)

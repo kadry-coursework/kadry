@@ -6,7 +6,7 @@
 <div class="eyebrow">Новое сотрудничество</div>
 <h1 class="page-title">{% if editing %}Редактировать задание{% else %}Создать задание{% endif %}.</h1>
 <p class="lede">Опишите идею, бюджет и специалистов, которых ищете.</p>
-<form class="formgrid" method="post"  data-submit-form novalidate>
+<form class="formgrid" method="post" enctype="multipart/form-data" data-submit-form novalidate>
   {% csrf_token %}
   <div class="stack">
     {% include "includes/form_errors.html" %}
@@ -14,7 +14,18 @@
     {% include "includes/form_field.html" with field=form.description %}
     <div class="pair">{% include "includes/form_field.html" with field=form.city %}{% include "includes/form_field.html" with field=form.date %}</div>
     {% include "includes/form_field.html" with field=form.requirements %}
-    {% include "includes/form_field.html" with field=form.reference %}
+    <div class="photo-picker" data-photo-editor>
+      <div class="photo-editor-grid">
+        {% for image, replacement, removal, photo in form.photo_controls %}
+          {% include "includes/photo-editor.html" with caption="Референс задания" portrait=True %}
+        {% endfor %}
+        <div class="photo-uploads photo-editor-grid" data-photo-uploads data-portrait></div>
+      </div>
+      <label class="outline photo-file-button">Добавить референс {{ form.references }}</label>
+      <span aria-live="polite" data-photo-status></span>
+      <p class="note">От 1 до 2 фото. Вертикальный формат 3:4. JPG, JPEG, PNG или WebP до 10 МБ на файл. Первое фото станет обложкой.</p>
+      {{ form.references.errors }}
+    </div>
   </div>
   <aside class="panel stack">
     <h2>Кого ищем</h2>
@@ -32,4 +43,4 @@
 </form>
 </section>
 {% endblock %}
-{% block extra_scripts %}{% load static %}<script defer src="{% static 'js/positions.js' %}"></script>{% endblock %}
+{% block extra_scripts %}{% load static %}<script defer src="{% static 'js/positions.js' %}?v=2"></script><script defer src="{% static 'js/photo-editor.js' %}"></script>{% endblock %}

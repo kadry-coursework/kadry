@@ -13,7 +13,7 @@ class RoomTests(TestCase):
     def setUp(self):
         self.owner = User.objects.create_user("owner@example.org", "owner")
         self.task = Task.objects.create(author=self.owner, deadline=timezone.localdate(),
-                                        published_at=timezone.now(), title="Проект")
+                                        published_at=timezone.now(), cover="tasks/test.jpg", title="Проект")
         self.room = f"/room/?task={self.task.pk}"
         category = CreatorCategory.objects.get(code="photographer")
         TaskPosition.objects.create(task=self.task, category=category, count=2, budget_min=50, budget_max=50)
@@ -37,7 +37,11 @@ class RoomTests(TestCase):
         url = f"/room/chats/{private.pk}/messages/"
         self.assertEqual(self.client.get(url).status_code, 404)
         self.client.force_login(first.creator.user)
-        self.assertContains(self.client.get(self.room), "Общий чат")
+        page = self.client.get(self.room)
+        self.assertContains(page, "Общий чат")
+        self.assertContains(page, "2 из 2 мест занято")
+        self.assertContains(page, "Профиль ↗", count=1)
+        self.assertContains(page, "data-write=", count=2)
         self.assertContains(self.client.get("/messages/"), "Проект")
         payload = {"message": "Привет!", "client_id": str(uuid4())}
         for _ in range(2):

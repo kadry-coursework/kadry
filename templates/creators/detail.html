@@ -1,8 +1,13 @@
 {% extends "base.html" %}{% load static %}
 {% block title %}{{ creator.name }}{% endblock %}
 {% block content %}
+{% if team_work %}
+<div class="crumb"><a href="{% url 'work_detail' team_work.pk %}">← К работе</a></div>
+<div class="profilehero"><div><h1>{{ creator.name }}</h1><div class="profileid">{{ creator.nick }}</div></div><div class="detailimage"><img src="{{ creator.image }}" alt="Фото профиля"></div></div>
+{% else %}
 <div class="crumb"><a href="{% url 'creators' %}">← Все креаторы</a> / {{ creator.name }}</div>
 <div class="profilehero"><div><div class="eyebrow">Креатор / 0{{ creator.id }}</div><h1>{{ creator.name }}</h1><div class="profileid">{{ creator.nick }}</div><div class="profileheadmeta"><span>{{ creator.category }} · {{ creator.city }}</span><span class="rating">{% if creator.rating %}★ {{ creator.rating }}{% else %}Пока нет оценок{% endif %}</span></div><p>{{ creator.bio }}</p>{% if not account_mode or account_mode == 'customer' %}<a class="primary btn-like" data-role="customer" href="{% url 'task_create' %}">+ Создать задание</a>{% endif %}</div><div class="detailimage"><img src="{{ creator.image }}" alt="Фото профиля"></div></div>
 <nav class="profiletabs" aria-label="Разделы профиля"><a href="#portfolio">Портфолио</a><a href="#services">Услуги</a><a href="#reviews">Отзывы</a></nav>
 <div class="profilebody"><div><section class="section" id="portfolio"><h2>Портфолио</h2><div class="works">{% for work in creator.works %}<a class="work" href="{% url 'work_detail' work.pk %}">{% if work.preview %}<img src="{{ work.preview }}" alt="{{ work.title }}">{% endif %}{{ work.title }}</a>{% empty %}<p>Пока нет работ.</p>{% endfor %}</div></section><section class="section" id="reviews"><h2>Отзывы</h2>{% include "includes/reviews.html" with reviews=creator.reviews %}</section></div><aside class="rolebox" id="services"><div class="eyebrow">Условия сотрудничества</div><h2>Услуги</h2>{% for service in creator.services %}<div class="service"><strong>{{ service.0 }}</strong><span class="money">{{ service.1 }}</span></div>{% endfor %}{% if not account_mode or account_mode == 'customer' %}<a class="primary btn-like" data-role="customer" href="{% url 'task_create' %}">Создать задание</a><p class="note">Кнопка не бронирует креатора.</p>{% endif %}</aside></div>
+{% endif %}
 {% endblock %}

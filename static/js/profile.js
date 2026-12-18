@@ -14,8 +14,25 @@
         showTab();
       };
     });
+    const reopened = document.querySelector("[data-service-reopen]");
+    if (reopened) history.replaceState(null, "", reopened.dataset.serviceReopen);
     showTab();
     window.addEventListener("hashchange", showTab);
+    document.querySelectorAll("[data-service-dialog]").forEach(link => {
+      link.addEventListener("click", event => {
+        const dialog = document.getElementById(link.dataset.serviceDialog);
+        if (!dialog?.showModal || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        dialog.showModal();
+      });
+    });
+    document.querySelectorAll("[data-service-cancel]").forEach(button => {
+      button.addEventListener("click", () => button.closest("dialog").close());
+    });
+    if (reopened?.showModal) {
+      reopened.showModal();
+      reopened.querySelector('[aria-invalid="true"]')?.focus();
+    }
     return;
   }
 
@@ -62,7 +79,7 @@
     } catch {
       file.value = "";
       display(form.elements.remove_avatar.checked ? null : original);
-      error.textContent = "Выберите корректное изображение JPG, PNG или WebP до 500 КБ.";
+      error.textContent = "Выберите корректное изображение JPG, JPEG, PNG или WebP до 500 КБ.";
     }
   };
 

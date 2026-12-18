@@ -14,7 +14,7 @@
         <input type="file" id="epFile" name="avatar" hidden accept="image/jpeg,image/png,image/webp">
         <input type="checkbox" name="remove_avatar" id="removeAvatar" hidden>
         <button type="button" id="epPick">{% if person.avatar %}Изменить фото{% else %}Добавить фото{% endif %}</button>
-        <small>JPG, PNG или WebP до 500 КБ</small>
+        <small>JPG, JPEG, PNG или WebP до 500 КБ</small>
         <button type="button" id="epRemove" {% if not person.avatar %}hidden{% endif %}>Удалить фото</button>
         <small role="alert" id="epError"></small>
       </div>

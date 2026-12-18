@@ -8,10 +8,12 @@
       <div class="eyebrow">{% if organizer %}Организую{% else %}Участвую{% endif %}</div>
       <h1>{{ task.title }}</h1>
       {% if can_manage %}
+        <div class="task-actions">
         <a class="primary" href="{% url 'task_create' %}?edit={{ task.id }}">Редактировать задание</a>
         <form method="post" onsubmit="return confirm('Перенести задание в завершённые?')">
           {% csrf_token %}<button class="outline" name="action" value="complete">Завершить задание</button>
         </form>
+        </div>
       {% elif task.completed %}<p>Завершено</p>{% endif %}
       <p>{{ task.city }} · {{ task.date }}</p>
     </div>
@@ -21,17 +23,28 @@
       <button aria-controls="chat">Общение</button>
     </nav>
     <section id="about">
-      <div class="room-about{% if organizer %} organizer-overview{% endif %}">
-        <div>
-          <img class="room-cover" src="{% static 'img/' %}{{ task.image }}" alt="Референс задания">
-          <h2>Идея задания</h2><p>{{ task.description }}</p>
-          {% if task.reference %}<a href="{{ task.reference }}">Дополнительные референсы ↗</a>{% endif %}
-          <h2>Детали</h2><p>{{ task.requirements }}</p>
-        </div>
-        <aside class="panel room-summary">
-          <h2>Кого ищем</h2>
-          {% for role in task.roles %}<div class="listrow"><span>{{ role.0 }}</span><span>{{ role.1 }} чел.</span></div>{% endfor %}
-          <a class="primary" href="#team">Перейти к команде ↗</a>
+      <div class="organizer-overview">
+        <section class="panel organizer-brief">
+          <h2>Описание задания</h2>
+          <p class="profile-copy">{{ task.description }}</p>
+          <h3>Условия и ожидаемый результат</h3>
+          <p class="profile-copy">{{ task.requirements }}</p>
+          {% if task.image or task.photos %}
+            <h3>Референсы</h3>
+            <div class="reference organizer-references">
+              {% if task.image %}<img src="{{ task.image }}" alt="Обложка задания">{% endif %}
+              {% for photo in task.photos %}<img src="{{ photo.image.url }}" alt="Референс задания">{% endfor %}
+            </div>
+          {% endif %}
+        </section>
+        <aside class="panel organizer-positions">
+          <h2>Набор команды</h2>
+          <dl>
+            {% for position in task.recruitment %}
+              <div class="listrow"><dt>{{ position.category }}</dt><dd>{{ position.taken }} из {{ position.count }} мест занято</dd></div>
+            {% endfor %}
+          </dl>
+          <a class="outline" href="#team">{% if organizer %}К команде и откликам{% else %}К команде{% endif %} ↗</a>
         </aside>
       </div>
     </section>
@@ -40,7 +53,7 @@
         <div class="room-section-head"><h2>Отклики</h2></div>
         {% for reply in applications %}
           <article id="application-{{ reply.pk }}" class="panel stack">
-            <h3>@{{ reply.creator.user.nickname }} · {{ reply.amount }} ₽</h3>
+            <h3>@{{ reply.creator.user.nickname }} · {{ reply.amount|floatformat:"0" }} ₽</h3>
             <p>{{ reply.position.category }} · {{ reply.get_status_display }}</p>
             {{ reply.message|linebreaks }}
             <a href="{% url 'creator_detail' reply.creator_id %}">Профиль ↗</a>
@@ -56,7 +69,7 @@
           <div class="room-person">
             {% include "includes/room_avatar.html" %}
             <div class="room-person-info"><strong>{{ person.name }}</strong><small>{{ person.role }}</small></div>
-            {% if person.creator_id %}<a class="room-small" href="{% url 'creator_detail' person.creator_id %}">Профиль ↗</a>{% endif %}
+            {% if person.creator_id and not person.self %}<a class="room-small" href="{% url 'creator_detail' person.creator_id %}">Профиль ↗</a>{% endif %}
             {% if task.completed and not person.self %}
               <details class="team-review-card">
                 <summary class="outline">{% if person.review %}Редактировать отзыв{% else %}Оставить отзыв{% endif %}</summary>
@@ -68,6 +81,7 @@
                   </select></label>
                   <label>Отзыв<textarea class="field" name="text" maxlength="1000" required>{{ person.review.text }}</textarea></label>
                   <button class="primary" name="review" value="{{ person.uid }}">Сохранить отзыв</button>
+                  <button class="outline" type="button" onclick="this.closest('details').open=false">Отмена</button>
                 </form>
               </details>
             {% elif not person.self %}<button class="outline room-small" data-write="{{ person.key }}">Написать</button>{% endif %}

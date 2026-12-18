@@ -55,9 +55,22 @@
       <div class="cp-row"><h2>Услуги</h2><a class="outline" href="{% url 'service_create' %}">+ Добавить услугу</a></div>
       {% for offer in services %}
         <div class="cp-card">
-          <div class="cp-row"><b>{{ offer.title }}</b><a href="{% url 'service_edit' offer.id %}" aria-label="Изменить услугу {{ offer.title }}">•••</a></div>
+          <div class="cp-row">
+            <b>{{ offer.title }}</b>
+            <a class="cp-dot" href="{% url 'service_edit' offer.id %}" data-service-dialog="service-dialog-{{ offer.id }}" aria-haspopup="dialog" aria-label="Изменить услугу {{ offer.title }}">•••</a>
+          </div>
           <strong>{{ offer.price }} ₽</strong>{{ offer.description }}
         </div>
+        <dialog class="service-dialog" id="service-dialog-{{ offer.id }}" aria-labelledby="service-heading-{{ offer.id }}"{% if offer.reopen %} data-service-reopen="{% url 'profile' %}#services"{% endif %}>
+          <h2 id="service-heading-{{ offer.id }}">Изменить услугу</h2>
+          <form method="post" action="{% url 'service_edit' offer.id %}" class="stack" data-submit-form novalidate>
+            {% csrf_token %}
+            <input type="hidden" name="in_profile" value="1">
+            {% include "includes/service_fields.html" with form=offer.form %}
+            <button type="submit" class="primary">Сохранить</button>
+            <button type="button" class="outline" data-service-cancel>Отмена</button>
+          </form>
+        </dialog>
       {% endfor %}
     </section>
     {% endif %}
@@ -68,4 +81,4 @@
   </article>
 </section>
 {% endblock %}
-{% block extra_scripts %}<script defer src="{% static 'js/profile.js' %}"></script>{% endblock %}
+{% block extra_scripts %}<script defer src="{% static 'js/profile.js' %}?v=2"></script>{% endblock %}

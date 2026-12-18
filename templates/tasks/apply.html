@@ -14,6 +14,6 @@
 
     <button class="primary" type="submit">Отправить отклик</button>
   </form>
-  <aside class="panel"><img class="aside-photo" src="{% static 'img/' %}{{ task.image }}" alt="Референс задания"><h2>{{ task.title }}</h2><p>{{ task.city }} · {{ task.date }}</p></aside>
+  <aside class="panel">{% if task.image %}<img class="aside-photo" src="{{ task.image }}" alt="Референс задания">{% endif %}<h2>{{ task.title }}</h2><p>{{ task.city }} · {{ task.date }}</p></aside>
 </div>
 {% endblock %}

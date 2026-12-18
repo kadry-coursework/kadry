@@ -184,3 +184,43 @@ html:has(#auth[open]) {overflow:hidden}
 }
 .notification-list { margin: 20px 0; }
 .notification-new { margin-left: 8px; color: var(--wine); font-weight: 600; }
+
+body input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=file]),
+body textarea, body select, body [contenteditable="true"] {background-color:#fff!important}
+.task-actions {display:grid;gap:5px;width:fit-content;max-width:100%}
+.task-actions form {margin:0}
+.task-actions .primary,.task-actions .outline {width:100%;text-align:center}
+.team-review-card[open] > summary {display:none}
+.organizer-overview .panel {min-width:0;overflow-wrap:anywhere}
+.organizer-references {grid-template-columns:repeat(2,minmax(0,1fr))}
+.organizer-references img {display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover}
+.organizer-positions .outline {display:inline-block}
+@media(max-width:480px){.organizer-overview .panel {padding:16px}.organizer-positions .listrow {gap:12px}}
+
+
+.photo-picker {min-width:0;overflow-wrap:anywhere}
+.photo-editor-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:12px}
+.photo-uploads {display:contents}
+.photo-editor {min-width:0}
+.photo-editor-preview {aspect-ratio:1;overflow:hidden}
+.photo-editor-portrait .photo-editor-preview {aspect-ratio:3/4}
+.photo-editor-preview img {display:block;width:100%;height:100%;object-fit:cover}
+.photo-picker .photo-file-button {display:block;position:relative;text-align:center;color:var(--wine);cursor:pointer}
+.photo-picker .photo-file-button:focus-within {outline:2px solid var(--wine);outline-offset:2px}
+.photo-picker .photo-file-button input {position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}
+.photo-picker .photo-editor .outline {box-sizing:border-box;width:100%;margin:0;padding:8px;color:var(--wine)}
+.photo-picker .outline:hover {color:#fff}
+.photo-picker .photo-editor [hidden] {display:none}
+.photo-picker .photo-editor .outline + .outline {margin-top:4px}
+.photo-picker .note {margin:8px 0}
+
+.service-dialog {
+  box-sizing:border-box;
+  width:min(440px,calc(100% - 32px));
+  max-height:calc(100% - 32px);
+  padding:clamp(18px,4vw,32px);
+}
+.service-dialog h2 {margin:0 0 24px;font-size:30px}
+.service-dialog .stack {gap:12px}
+.service-dialog .primary,.service-dialog .outline {width:100%}
+.service-dialog .primary {margin-top:8px}

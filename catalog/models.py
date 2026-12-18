@@ -94,7 +94,6 @@ class PortfolioWork(models.Model):
     role = models.CharField(max_length=100, blank=True)
     contribution = models.TextField(blank=True)
     cover = models.ImageField(upload_to="covers/", blank=True)
-    material = models.URLField(blank=True)
     team = models.ManyToManyField(settings.AUTH_USER_MODEL, related_name="collaborations", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
@@ -110,6 +109,11 @@ class PortfolioWork(models.Model):
             return self.cover.url
         photo = next(iter(self.photos.all()), None)
         return photo.image.url if photo else ""
+
+    @property
+    def extra_photos(self):
+        first = 0 if self.cover else 1
+        return self.photos.all()[first:first + 2]
 
 
 class PortfolioPhoto(models.Model):

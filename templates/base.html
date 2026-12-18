@@ -7,7 +7,7 @@
   <title>{% block title %}Кадры{% endblock %} — творческое сотрудничество</title>
   <link rel="icon" href="{% static 'img/asset-36.png' %}">
   <link rel="stylesheet" href="{% static 'css/prototype.css' %}">
-  <link rel="stylesheet" href="{% static 'css/site.css' %}">
+  <link rel="stylesheet" href="{% static 'css/site.css' %}?v=4">
   {% block extra_head %}{% endblock %}
 </head>
 <body class="{% if user.is_authenticated %}signed-in {% endif %}{{ page_class|default:'' }}">

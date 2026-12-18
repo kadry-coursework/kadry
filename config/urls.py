@@ -40,6 +40,8 @@ urlpatterns = [
     path("logout/", auth_views.LogoutView.as_view(next_page="home"), name="logout"),
     path("profile/edit/", catalog_views.profile_edit, name="profile_edit"),
     path("services/<int:pk>/edit/", catalog_views.service_form, name="service_edit"),
+    path("profile/works/team/", catalog_views.team_search, name="team_search"),
+    path("works/<int:pk>/team/<int:user_id>/", catalog_views.work_member_profile, name="work_member_profile"),
     path("profile/works/new/", catalog_views.work_edit, name="work_new"),
     path("profile/works/<int:pk>/delete/", catalog_views.work_delete, name="work_delete"),
     path("profile/works/<int:pk>/edit/", catalog_views.work_edit, name="work_edit"),

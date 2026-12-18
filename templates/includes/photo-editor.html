@@ -1,0 +1,18 @@
+<div class="photo-editor{% if portrait %} photo-editor-portrait{% endif %}" data-photo-card>
+  <div class="photo-editor-preview"{% if not image %} hidden{% endif %}>
+    <img{% if image %} src="{{ image.url }}"{% endif %} alt="{{ caption }}">
+  </div>
+  <label class="outline photo-file-button">
+    {% if image %}Заменить{% else %}{{ caption }}{% endif %}
+    {{ replacement }}
+  </label>
+  {% if removal %}
+    <label class="outline photo-file-button" data-remove-file>
+      {{ removal }}<span>Удалить</span>
+    </label>
+    {{ removal.errors }}
+  {% else %}
+    <button class="outline" type="button" data-clear-file hidden>Удалить</button>
+  {% endif %}
+  {{ replacement.errors }}
+</div>

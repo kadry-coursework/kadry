@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_safe
 
-from catalog.models import CreatorCategory
+from catalog.models import CreatorCategory, remove_photo_after_commit
 
 from .forms import Positions, TaskForm
 from .models import Task, TaskApplication, TaskPosition
@@ -16,14 +16,16 @@ from .models import Task, TaskApplication, TaskPosition
 
 def task_card(task):
     positions = list(task.positions.all())
-    roles = [(p.category.name, p.count, f"{p.budget_max} ₽", p.count - p.taken) for p in positions]
+    roles = [(p.category.name, p.count, f"{p.budget_max:.0f} ₽", p.count - p.taken) for p in positions]
     return {
+        "photos": task.photos.all(),
+        "recruitment": positions,
         "id": task.pk, "title": task.title, "description": task.description,
         "requirements": task.requirements, "city": task.city, "date": task.deadline,
-        "author": f"@{task.author.nickname}", "reference": task.reference,
+        "author": f"@{task.author.nickname}",
         "roles": roles, "free": sum(role[3] for role in roles),
         "completed": task.status == Task.Status.COMPLETED,
-        "image": f"asset-{10 + task.pk % 20}.jpeg",
+        "image": task.cover.url if task.cover else "",
     }
 
 
@@ -67,20 +69,24 @@ def task_detail(request, pk):
 
 @login_required(login_url="login")
 @require_http_methods(["GET", "HEAD", "POST"])
+@transaction.atomic
 def task_create(request):
     if request.user.is_blocked or request.user.account_type != "customer":
         raise PermissionDenied
     edit_id = request.GET.get("edit")
     instance = None
     initial = []
+    submitting = request.method == "POST"
     if edit_id is not None:
         if not edit_id.isdecimal() or len(edit_id) > 18:
             raise Http404
-        instance = get_object_or_404(Task, pk=edit_id, author=request.user, status=Task.Status.ACTIVE)
-        initial = [{"category": p.category_id, "count": p.count, "budget": p.budget_max}
+        tasks = Task.objects.select_for_update() if submitting else Task.objects.all()
+        instance = get_object_or_404(tasks, pk=edit_id, author=request.user, status=Task.Status.ACTIVE)
+        initial = [{"category": p.category_id, "count": p.count, "budget": round(p.budget_max)}
                    for p in instance.positions.all()]
-    data = request.POST if request.method == "POST" else None
-    form = TaskForm(data, instance=instance, initial={"date": instance.deadline} if instance else {})
+    data = request.POST if submitting else None
+    files = request.FILES if submitting else None
+    form = TaskForm(data, files, instance=instance, initial={"date": instance.deadline} if instance else {})
     positions = Positions(data, prefix="positions", initial=initial)
     if form.is_valid() and positions.is_valid():
         task = form.save(commit=False)
@@ -92,6 +98,7 @@ def task_create(request):
         except ValidationError as error:
             form.add_error(None, error)
         else:
+            save_references(task, form.cleaned_data["kept_photos"], form.cleaned_data["references"])
             if edit_id:
                 return redirect(reverse("room", query={"task": task.pk}))
             return redirect("mine")
@@ -100,8 +107,6 @@ def task_create(request):
 
 @transaction.atomic
 def save_positions(task, rows):
-    if task.pk:
-        get_object_or_404(Task.objects.select_for_update(), pk=task.pk, author=task.author, status="active")
     task.save()
     by_category = {row["category"].pk: row for row in rows}
     for existing in task.positions.all():
@@ -116,6 +121,30 @@ def save_positions(task, rows):
         TaskPosition.objects.update_or_create(task=task, category=row["category"], defaults={
             "count": row["count"], "budget_min": row["budget"], "budget_max": row["budget"],
         })
+
+
+def save_references(task, kept, uploads):
+    entries = [(replacement or image.name, photo) for image, replacement, photo in kept]
+    entries.extend((upload, None) for upload in uploads)
+    cover, promoted = entries[0]
+    if task.cover.name != cover:
+        remove_photo_after_commit(task.cover)
+        task.cover = cover
+        task.save(update_fields=["cover"])
+
+    remaining = {photo.pk: image for image, photo in entries[1:] if photo}
+    for photo in task.photos.all():
+        if photo.pk not in remaining:
+            if promoted and photo.pk == promoted.pk and photo.image.name == cover:
+                photo.image = ""
+            photo.delete()
+        elif photo.image.name != remaining[photo.pk]:
+            remove_photo_after_commit(photo.image)
+            photo.image = remaining[photo.pk]
+            photo.save(update_fields=["image"])
+    for image, photo in entries[1:]:
+        if photo is None:
+            task.photos.create(image=image)
 
 
 @login_required(login_url="login")

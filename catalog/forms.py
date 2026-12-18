@@ -1,84 +1,80 @@
-from io import BytesIO
-from uuid import uuid4
-
 from django import forms
-from django.core.files.base import ContentFile
-from PIL import Image, ImageOps
+from django.utils import timezone
 
 from accounts.models import User
 
+from .uploads import Avatar, Photo, Photos
 from .models import CreatorCategory
 
 
 TEXT = {"class": "field form-control"}
 
 
-class Photo(forms.FileField):
-    limit = 10 * 1024 * 1024
-    size_label = "10 МБ"
-
-    def clean(self, data, initial=None):
-        if not data:
-            return initial or None
-        upload = super().clean(data)
-        if upload.size > self.limit:
-            raise forms.ValidationError(f"Размер фотографии не должен превышать {self.size_label}.")
-        try:
-            with Image.open(upload, formats=["JPEG", "PNG", "WEBP"]) as image:
-                if image.width * image.height > 20000000:
-                    raise forms.ValidationError("Максимум 20 мегапикселей.")
-                clean = ImageOps.exif_transpose(image).convert("RGB")
-                clean.thumbnail((1600, 1600))
-                output = BytesIO()
-                clean.save(output, "JPEG", quality=88)
-        except (ValueError, OSError, Image.DecompressionBombError):
-            raise forms.ValidationError("Выберите корректный файл JPG, PNG или WebP.")
-        return ContentFile(output.getvalue(), name=f"{uuid4().hex}.jpg")
-
-
-class Avatar(Photo):
-    limit = 500 * 1024
-    size_label = "500 КБ"
-
-
-class Photos(forms.FileField):
-    class Picker(forms.ClearableFileInput):
-        allow_multiple_selected = True
-
-    widget = Picker
-
-    def clean(self, data, initial=None):
-        if len(data or []) > 4:
-            raise forms.ValidationError("Можно добавить до 4 фотографий.")
-        return [Photo().clean(item) for item in data or []]
-
-
 class WorkForm(forms.Form):
-    cover = Photo(label="Обложка (JPG, PNG или WebP до 10 МБ)", required=False)
+    cover = Photo(label="Главное фото", required=False)
     genre = forms.CharField(label="Тип проекта", max_length=80, required=False, widget=forms.TextInput(attrs=TEXT))
-    title = forms.CharField(label="Название работы", max_length=100, widget=forms.TextInput(attrs=TEXT))
-    material = forms.URLField(required=False, label="Ссылка на материалы", widget=forms.URLInput(attrs=TEXT))
-    photos = Photos(label="Фотографии", required=False)
-    role = forms.CharField(label="Моя роль", max_length=80, widget=forms.TextInput(attrs=TEXT))
+    title = forms.CharField(label="Название", max_length=100, widget=forms.TextInput(attrs=TEXT))
+    photos = Photos(label="Добавить дополнительные фото", required=False)
+    remove_cover = forms.BooleanField(label="Удалить главное фото", required=False)
+    role = forms.ChoiceField(
+        label="Моя роль",
+        widget=forms.Select(attrs={"class": "field form-select"}),
+        error_messages={"invalid_choice": "Выберите специальность, активную в вашем профиле."},
+    )
     contribution = forms.CharField(label="Мой вклад", max_length=1500, widget=forms.Textarea(attrs=TEXT))
     year = forms.IntegerField(label="Год", min_value=1000, max_value=9999, required=False, widget=forms.NumberInput(attrs=TEXT))
     about = forms.CharField(label="О проекте", required=False, widget=forms.Textarea(attrs=TEXT))
     team = forms.CharField(label="Команда проекта", required=False, max_length=500,
-                           help_text="Укажите никнеймы участников через запятую.", widget=forms.TextInput(attrs=TEXT))
+                           widget=forms.HiddenInput())
     permission = forms.BooleanField(label="У меня есть разрешение на публикацию этих материалов.")
+
+    def __init__(self, *args, work=None, active_roles=(), **kwargs):
+        super().__init__(*args, **kwargs)
+        self.work = work
+        self.has_active_roles = bool(active_roles)
+        self.fields["role"].choices = [("", "Выберите роль"), *((name, name) for name in active_roles)]
+        if work and work.role and work.role not in active_roles:
+            self.fields["role"].help_text = "Сохранённая роль больше не активна. Выберите роль заново."
+            self.initial["role"] = ""
+        elif not work and len(active_roles) == 1:
+            self.initial["role"] = active_roles[0]
+        self.saved_photos = list(work.photos.all()) if work else []
+        self.fields["photos"].max_photos = 3
+        self.photo_controls = []
+        for photo in self.saved_photos:
+            replacement = f"replace_photo_{photo.pk}"
+            removal = f"remove_photo_{photo.pk}"
+            self.fields[replacement] = Photo(label="Заменить фото", required=False)
+            self.fields[removal] = forms.BooleanField(label="Удалить фото", required=False)
+            self.photo_controls.append((photo, self[replacement], self[removal]))
+        self.fields["year"].initial = timezone.localdate().year
+        self.fields["genre"].widget.attrs["placeholder"] = "Например, Fashion editorial"
+        self.fields["about"].widget.attrs["placeholder"] = "Расскажите о замысле и результате съёмки"
 
     def clean_team(self):
         names = {name.strip().lstrip("@") for name in self.cleaned_data["team"].split(",") if name.strip()}
-        users = list(User.objects.filter(is_active=True, nickname__in=names))
+        users = list(User.objects.filter(is_active=True, is_blocked=False, nickname__in=names))
         if len(users) != len(names):
             raise forms.ValidationError("Проверьте никнеймы участников.")
         return users
 
     def clean(self):
         data = super().clean()
-        total = self.initial.get("photo_count", 0) + len(data.get("photos") or []) + bool(data.get("cover"))
-        if not 1 <= total <= 4:
-            raise forms.ValidationError("Выберите от 1 до 4 фотографий вместе с обложкой.")
+        if self.errors:
+            return data
+        had_cover = bool(self.work and self.work.cover)
+        cover = data["cover"]
+        if cover and data["remove_cover"]:
+            self.add_error("cover", "Выберите замену или удаление главного фото.")
+        for photo, replacement, removal in self.photo_controls:
+            if data[replacement.name] and data[removal.name]:
+                self.add_error(replacement.name, "Выберите замену или удаление фото.")
+        kept = sum(not data[removal.name] for _, _, removal in self.photo_controls)
+        total = kept + len(data["photos"]) + bool(cover or (had_cover and not data["remove_cover"]))
+        if total == 0:
+            raise forms.ValidationError("Оставьте хотя бы одно фото.")
+        if total not in (1, 3):
+            self.add_error("photos", "Оставьте одну обложку или обложку и два дополнительных фото.")
         return data
 
 

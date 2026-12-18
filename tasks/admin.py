@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib import admin
 
+from catalog.uploads import Photo
 from .models import Task, TaskApplication, TaskPosition
 
 
@@ -12,6 +13,11 @@ class PositionInline(admin.TabularInline):
 
 @admin.register(Task)
 class TaskAdmin(admin.ModelAdmin):
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "cover":
+            return Photo(label="Обложка", help_text="JPG, JPEG, PNG или WebP до 10 МБ")
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
     inlines = [PositionInline]
     list_display = ("title", "author", "status", "deadline", "published_at", "created_at")
     list_filter = ("status", "positions__category")

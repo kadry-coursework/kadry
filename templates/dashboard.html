@@ -14,7 +14,7 @@
 <div id="work-feed">
 {% for task in tasks %}
 <a class="work-rec" href="{% url 'task_detail' task.id %}">
-<div class="work-pic"><img src="{% static 'img/' %}{{ task.image }}" alt=""><span>Задание</span></div>
+<div class="work-pic">{% if task.image %}<img src="{{ task.image }}" alt="">{% endif %}<span>Задание</span></div>
 <div class="work-about"><h3>{{ task.title }}</h3><small>{{ task.city }} · {% for role in task.roles %}{{ role.0 }}{% if not forloop.last %}, {% endif %}{% endfor %}</small><p>{{ task.description }}</p><span>Открыть задание <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M4 20L20 4M4 4H20V20"/></svg></span></div>
 </a>
 {% endfor %}

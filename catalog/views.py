@@ -8,7 +8,7 @@ from django.db.models.functions import Concat
 from django.shortcuts import get_object_or_404, redirect, render
 
 from django.db import IntegrityError, transaction
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_POST, require_safe
 
@@ -68,7 +68,7 @@ def creator_detail(request, pk):
 
 def price(service):
     low, high = service.min_hourly_rate, service.max_hourly_rate
-    return low if low == high else f"{low}–{high}"
+    return f"{low:.0f}" if low == high else f"{low:.0f}–{high:.0f}"
 
 
 def creator_card(profile):
@@ -79,7 +79,7 @@ def creator_card(profile):
         "city": profile.city, "bio": profile.description,
         "image": profile.avatar.url if profile.avatar else static("img/asset-36.png"),
         "rating": round(profile.rating, 1) if profile.rating else None,
-        "price": f"от {rate} ₽" if rate is not None else "",
+        "price": f"от {rate:.0f} ₽" if rate is not None else "",
     }
 
 
@@ -99,14 +99,49 @@ def projects():
     ).prefetch_related("photos")
 
 
+def other_projects(user):
+    return projects().exclude(profile__user=user)
+
+
 @login_required(login_url="login")
 def gallery(request):
-    return render(request, "gallery.html", {"gallery": projects()})
+    return render(request, "gallery.html", {"gallery": other_projects(request.user)})
 
 
 @login_required(login_url="login")
 def work_detail(request, pk):
-    return render(request, "work.html", {"project": get_object_or_404(projects(), pk=pk)})
+    work = get_object_or_404(projects(), pk=pk)
+    return render(request, "work.html", {"project": work, "team_members": work_team(work)})
+
+
+def work_team(work):
+    return work.team.filter(is_active=True, is_blocked=False).select_related(
+        "creator_profile",
+    ).prefetch_related("creator_profile__specialties").order_by("nickname")
+
+
+@login_required(login_url="login")
+@require_safe
+def work_member_profile(request, pk, user_id):
+    work = get_object_or_404(projects(), pk=pk)
+    if user_id == work.profile.user_id:
+        person = work.profile.user
+        profile = work.profile
+    else:
+        person = get_object_or_404(work_team(work), pk=user_id)
+        profile = getattr(person, "creator_profile", None)
+    if not person.is_active or person.is_blocked:
+        raise Http404
+    if person.pk == request.user.pk:
+        return redirect("profile")
+    if profile and profile.specialties.exists():
+        return redirect("creator_detail", pk=profile.pk)
+    card = {
+        "name": person.get_full_name() or person.nickname,
+        "nick": f"@{person.nickname}",
+        "image": profile.avatar.url if profile and profile.avatar else static("img/asset-36.png"),
+    }
+    return render(request, "creators/detail.html", {"creator": card, "team_work": work})
 
 
 def portfolio(request):
@@ -123,42 +158,64 @@ def work_delete(request, pk):
 
 @creator_only
 def my_work(request, pk):
-    return render(request, "work.html", {"work": get_object_or_404(portfolio(request), pk=pk), "pk": pk})
+    work = get_object_or_404(portfolio(request), pk=pk)
+    return render(request, "work.html", {"work": work, "pk": pk, "team_members": work_team(work)})
 
 
 @creator_only
+@require_safe
+def team_search(request):
+    query = request.GET.get("q", "").strip().lstrip("@")
+    if not query or len(query) > 80:
+        return JsonResponse([], safe=False)
+    names = User.objects.filter(is_active=True, is_blocked=False, nickname__istartswith=query).exclude(
+        pk=request.user.pk,
+    ).order_by("nickname").values_list("nickname", flat=True)[:10]
+    return JsonResponse(list(names), safe=False)
+
+
+@creator_only
+@require_http_methods(["GET", "HEAD", "POST"])
+@transaction.atomic
 def work_edit(request, pk=None):
-    work = get_object_or_404(portfolio(request), pk=pk) if pk else None
-    initial = model_to_dict(work) if work else {}
-    initial["photo_count"] = work.photos.count() if work else 0
+    submitting = request.method == "POST"
+    works = portfolio(request)
+    if submitting and pk:
+        works = works.select_for_update(of=("self",))
+    work = get_object_or_404(works, pk=pk) if pk else None
+    initial = model_to_dict(work, exclude=["cover"]) if work else {}
     if work:
         initial["team"] = ", ".join(work.team.values_list("nickname", flat=True))
-    form = WorkForm(request.POST if request.method == "POST" else None, request.FILES or None, initial=initial)
+    active_roles = list(CreatorCategory.objects.filter(
+        specialists__user=request.user,
+    ).values_list("name", flat=True))
+    form = WorkForm(
+        request.POST if submitting else None, request.FILES if submitting else None,
+        initial=initial, work=work, active_roles=active_roles,
+    )
     if form.is_valid():
-        with transaction.atomic():
-            profile, _ = CreatorProfile.objects.select_for_update().get_or_create(user=request.user)
-            data = form.cleaned_data.copy()
-            images = data.pop("photos")
-            team = data.pop("team")
-            data.pop("permission")
-            if work:
-                work = get_object_or_404(PortfolioWork.objects.select_for_update(), profile=profile, pk=pk)
-            else:
-                work = PortfolioWork(profile=profile)
-            offset = work.photos.count() if work.pk else 0
-            if offset + len(images) + bool(data["cover"]) > 4:
-                form.add_error("photos", "В работе может быть до 4 фотографий.")
-            else:
-                previous = work.cover
-                for key, value in data.items():
-                    setattr(work, key, value)
-                work.save()
-                work.team.set(member for member in team if member.pk != request.user.pk)
-                if previous != work.cover:
-                    remove_photo_after_commit(previous)
-                for index, image in enumerate(images, start=offset):
-                    PortfolioPhoto.objects.create(work=work, position=index, image=image)
-                return redirect("my_work", pk=work.pk)
+        if work is None:
+            profile, _ = CreatorProfile.objects.get_or_create(user=request.user)
+            work = PortfolioWork(profile=profile)
+        data = form.cleaned_data
+        for field in ("title", "genre", "year", "about", "role", "contribution"):
+            setattr(work, field, data[field])
+        if data["cover"] or data["remove_cover"]:
+            remove_photo_after_commit(work.cover)
+            work.cover = data["cover"] or ""
+        work.save()
+        work.team.set(member for member in data["team"] if member.pk != request.user.pk)
+        for photo, replacement, removal in form.photo_controls:
+            if data[removal.name]:
+                photo.delete()
+            elif data[replacement.name]:
+                remove_photo_after_commit(photo.image)
+                photo.image = data[replacement.name]
+                photo.save(update_fields=["image"])
+        position = max((photo.position for photo in form.saved_photos), default=-1) + 1
+        for offset, image in enumerate(data["photos"], start=position):
+            PortfolioPhoto.objects.create(work=work, position=offset, image=image)
+        return redirect("my_work", pk=work.pk)
     return render(request, "work.html", {"form": form, "pk": pk})
 
 
@@ -178,13 +235,23 @@ def profile_data(request):
 @login_required(login_url="login")
 @require_safe
 def profile(request):
+    return render_profile(request)
+
+
+def render_profile(request, edited_service=None, edit_form=None):
     offers = Service.objects.filter(profile__user=request.user)
     return render(request, "users/profile.html", {
         "reviews": request.user.reviews.select_related("author"),
         "rating": request.user.reviews.aggregate(score=Avg("rating"))["score"],
         "person": profile_data(request), "works": portfolio(request),
-        "services": [{"id": s.pk, "title": s.title, "description": s.description,
-                      "price": price(s)} for s in offers],
+        "services": [{
+            "id": service.pk,
+            "title": service.title,
+            "description": service.description,
+            "price": price(service),
+            "form": edit_form if service.pk == edited_service else service_fields(service),
+            "reopen": service.pk == edited_service,
+        } for service in offers] if request.user.account_type == User.AccountType.CREATOR else [],
     })
 
 
@@ -233,8 +300,7 @@ def service_form(request, pk=None):
         messages.info(request, "Сначала заполните профиль креатора.")
         return redirect("profile_edit")
     service = get_object_or_404(Service, pk=pk, profile=creator) if pk else Service(profile=creator)
-    initial = {"title": service.title, "description": service.description, "price": service.min_hourly_rate}
-    form = ServiceForm(request.POST if request.method == "POST" else None, initial=initial)
+    form = service_fields(service, request.POST if request.method == "POST" else None)
     if form.is_valid():
         service.title = form.cleaned_data["title"]
         service.description = form.cleaned_data["description"]
@@ -242,4 +308,14 @@ def service_form(request, pk=None):
             service.min_hourly_rate = service.max_hourly_rate = form.cleaned_data["price"]
         service.save()
         return redirect(reverse("profile") + "#services")
+    if pk and request.POST.get("in_profile") == "1":
+        return render_profile(request, edited_service=service.pk, edit_form=form)
     return render(request, "users/service_form.html", {"form": form, "editing": bool(pk)})
+
+
+def service_fields(service, data=None):
+    return ServiceForm(data, auto_id=f"id_service_{service.pk or 'new'}_%s", initial={
+        "title": service.title,
+        "description": service.description,
+        "price": round(service.min_hourly_rate) if service.min_hourly_rate is not None else None,
+    })

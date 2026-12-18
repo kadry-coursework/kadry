@@ -19,7 +19,7 @@ def apply(request, pk):
                                            creator__user=request.user).first()
     initial = {"role": role}
     if reply:
-        initial.update(message=reply.message, amount=reply.amount)
+        initial.update(message=reply.message, amount=round(reply.amount))
     form = ApplyForm(request.POST if request.method == "POST" else None, task=card, initial=initial)
     if form.is_valid():
         try:

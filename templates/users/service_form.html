@@ -8,10 +8,7 @@
   <p class="lede">Опишите, какую работу вы предлагаете и её предварительную стоимость.</p>
   <form class="panel stack service-form" method="post" data-submit-form novalidate>
     {% csrf_token %}
-    {% include "includes/form_errors.html" %}
-    {% include "includes/form_field.html" with field=form.title %}
-    {% include "includes/form_field.html" with field=form.description %}
-    {% include "includes/form_field.html" with field=form.price %}
+    {% include "includes/service_fields.html" %}
     <button class="primary" type="submit">{% if editing %}Изменить услугу{% else %}Добавить услугу{% endif %}</button>
   </form>
 </section>

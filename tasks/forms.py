@@ -1,5 +1,6 @@
 from django import forms
 
+from catalog.uploads import Photo, Photos
 from catalog.models import CreatorCategory
 from .models import Task
 
@@ -8,6 +9,45 @@ TEXT = {"class": "field form-control"}
 
 
 class TaskForm(forms.ModelForm):
+    references = Photos(label="Референсы")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields["references"].max_photos = 2
+        self.fields["references"].required = False
+        self.photo_controls = []
+        if self.instance.pk:
+            if self.instance.cover:
+                self.add_photo_control("cover", self.instance.cover, None)
+            for photo in self.instance.photos.all():
+                self.add_photo_control(photo.pk, photo.image, photo)
+
+    def add_photo_control(self, key, image, photo):
+        replacement = f"replace_photo_{key}"
+        removal = f"remove_photo_{key}"
+        self.fields[replacement] = Photo(required=False)
+        self.fields[removal] = forms.BooleanField(required=False)
+        self.photo_controls.append((image, self[replacement], self[removal], photo))
+
+    def clean(self):
+        data = super().clean()
+        if self.errors:
+            return data
+        kept = []
+        for image, replacement, removal, photo in self.photo_controls:
+            if data[removal.name]:
+                if data[replacement.name]:
+                    self.add_error(replacement.name, "Выберите удаление или замену фотографии.")
+            else:
+                kept.append((image, data[replacement.name], photo))
+        total = len(kept) + len(data["references"])
+        if not total:
+            self.add_error("references", "Добавьте хотя бы одну фотографию.")
+        elif total > 2:
+            self.add_error("references", "Можно добавить до 2 фотографий.")
+        data["kept_photos"] = kept
+        return data
+
     date = forms.DateField(
         label="Дата съёмки",
         widget=forms.DateInput(format="%Y-%m-%d", attrs={**TEXT, "type": "date"}),
@@ -16,12 +56,11 @@ class TaskForm(forms.ModelForm):
 
     class Meta:
         model = Task
-        fields = ("title", "description", "city", "requirements", "reference", "date")
+        fields = ("title", "description", "city", "requirements", "date")
         widgets = {
             "title": forms.TextInput(attrs=TEXT),
             "description": forms.Textarea(attrs={**TEXT, "rows": 5}),
             "city": forms.TextInput(attrs=TEXT),
-            "reference": forms.URLInput(attrs=TEXT),
         }
 
 
