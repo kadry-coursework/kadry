@@ -25,11 +25,19 @@ services:
       if hostname := os.getenv("RENDER_EXTERNAL_HOSTNAME"):
           ALLOWED_HOSTS.append(hostname)
           CSRF_TRUSTED_ORIGINS = [f"https://{hostname}"]
+      if os.getenv("CLOUDINARY_URL"):
+          STORAGES = {
+              "default": {"BACKEND": "kadry_cloudinary.CloudinaryMediaStorage"},
+              "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+          }
       PY
       python manage.py collectstatic --noinput
     startCommand: |
       set -eu
       python manage.py migrate --noinput
+      if [ -n "${CLOUDINARY_URL:-}" ]; then
+        python manage.py shell -c "from kadry_restore_demo_media import restore; restore()"
+      fi
       exec gunicorn config.wsgi:application --bind "0.0.0.0:$PORT" --workers 1 --threads 3
     envVars:
       - key: PYTHON_VERSION
