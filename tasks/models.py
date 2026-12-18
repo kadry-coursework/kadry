@@ -116,6 +116,23 @@ class ApplicationNotification(models.Model):
         verbose_name_plural = "Уведомления об откликах"
 
 
+class CreatorNotification(models.Model):
+    class Kind(models.TextChoices):
+        ACCEPTED = "accepted", "Принятие в команду"
+        COMPLETED = "completed", "Завершение задания"
+
+    task = models.ForeignKey(Task, on_delete=models.CASCADE)
+    recipient = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    kind = models.CharField(max_length=12, choices=Kind.choices)
+    created_at = models.DateTimeField(auto_now_add=True)
+    read_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["recipient", "task", "kind"], name="unique_creator_task_notice"),
+        ]
+
+
 class TeamMember(models.Model):
     application = models.OneToOneField(TaskApplication, on_delete=models.PROTECT, related_name="membership")
     joined_at = models.DateTimeField(auto_now_add=True)

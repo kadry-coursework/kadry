@@ -6,19 +6,17 @@
   <h1>Уведомления.</h1>
   <div class="stack notification-list">
     {% for notification in notifications %}
-      {% with application=notification.application %}
         <article class="panel stack">
-          <h2>Отклик на «{{ application.task.title }}»</h2>
+          <h2>{{ notification.title }}</h2>
           <p>
-            @{{ application.creator.user.nickname }} · {{ application.created_at|date:"d.m.Y H:i" }}
+            @{{ notification.nickname }} · {{ notification.created_at|date:"d.m.Y H:i" }}
             {% if not notification.read_at %}<span class="notification-new">Новое</span>{% endif %}
           </p>
-          <form method="post" action="{% url 'notification_open' notification.pk %}">
+          <form method="post" action="{{ notification.action }}">
             {% csrf_token %}
-            <button type="submit" class="outline">Посмотреть отклик</button>
+            <button type="submit" class="outline">{{ notification.button }}</button>
           </form>
         </article>
-      {% endwith %}
     {% empty %}
       <p class="lede">Пока ничего нового.</p>
     {% endfor %}

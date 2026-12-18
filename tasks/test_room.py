@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from accounts.models import User
 from catalog.models import CreatorCategory, CreatorProfile
-from .models import Chat, Message, Review, Task, TaskPosition, TeamMember
+from .models import Chat, CreatorNotification, Message, Review, Task, TaskPosition, TeamMember
 from .services import submit_application
 
 
@@ -55,6 +55,11 @@ class RoomTests(TestCase):
         self.assertEqual(self.client.get(f"/room/chats/{group.pk}/messages/").status_code, 404)
         self.client.force_login(self.owner)
         self.client.post(self.room, {"action": "complete"})
+        recipients = CreatorNotification.objects.filter(task=self.task, kind=CreatorNotification.Kind.COMPLETED)
+        self.assertCountEqual(
+            recipients.values_list("recipient_id", flat=True),
+            [first.creator.user_id, second.creator.user_id],
+        )
         self.assertContains(self.client.get(self.room), "Оставить отзыв")
         for score in (4, 5):
             self.client.post(self.room, {"review": first.creator.user_id, "text": "Отлично", "rating": score})

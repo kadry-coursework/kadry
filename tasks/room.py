@@ -10,7 +10,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_http_methods, require_safe
 
 from .models import Chat, Message, Review, Task, TaskApplication, TeamMember
-from .services import accept_candidate
+from .services import accept_candidate, complete_task
 from .views import published_tasks, task_card
 
 
@@ -29,8 +29,7 @@ def manage_team(request, pk):
         raise PermissionDenied
     if task.status == Task.Status.ACTIVE:
         if request.POST.get("action") == "complete":
-            task.status = Task.Status.COMPLETED
-            task.save(update_fields=["status"])
+            complete_task(task)
         else:
             reply_id = request.POST.get("accept", "")
             if not reply_id.isdecimal() or len(reply_id) > 18:

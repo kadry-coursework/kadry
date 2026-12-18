@@ -2,7 +2,7 @@ from django.core.exceptions import ValidationError
 from django.db import transaction
 
 from catalog.models import CreatorProfile
-from .models import ApplicationNotification, Chat, Task, TaskApplication, TeamMember
+from .models import ApplicationNotification, Chat, CreatorNotification, Task, TaskApplication, TeamMember
 
 
 @transaction.atomic
@@ -53,3 +53,20 @@ def accept_candidate(task, reply):
     if len(ids) >= 3:
         group, _ = Chat.objects.get_or_create(task=task, key="group")
         group.members.add(*ids)
+    CreatorNotification.objects.get_or_create(
+        task=task, recipient_id=newcomer, kind=CreatorNotification.Kind.ACCEPTED,
+    )
+
+
+def complete_task(task):
+    # The caller locks the task until the status and notifications are committed.
+    task.status = Task.Status.COMPLETED
+    task.save(update_fields=["status"])
+    recipients = TeamMember.objects.filter(application__position__task=task).order_by().values_list(
+        "application__creator__user_id", flat=True,
+    ).distinct()
+    CreatorNotification.objects.bulk_create(
+        [CreatorNotification(task=task, recipient_id=recipient, kind=CreatorNotification.Kind.COMPLETED)
+         for recipient in recipients],
+        ignore_conflicts=True,
+    )

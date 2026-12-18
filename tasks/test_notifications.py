@@ -4,7 +4,7 @@ from django.utils import timezone
 from accounts.models import User
 from catalog.models import CreatorCategory, CreatorProfile
 
-from .models import ApplicationNotification, Task, TaskApplication, TaskPosition
+from .models import ApplicationNotification, CreatorNotification, Task, TaskApplication, TaskPosition
 
 
 class NotificationTests(TestCase):
@@ -44,3 +44,37 @@ class NotificationTests(TestCase):
         self.assertEqual(self.client.post(self.url).status_code, 404)
         self.notice.refresh_from_db()
         self.assertIsNone(self.notice.read_at)
+
+    def test_creator_receives_acceptance_and_completion(self):
+        room = f"/room/?task={self.task.pk}"
+        self.client.force_login(self.owner)
+        for _ in range(2):
+            self.client.post(room, {"accept": self.notice.application_id})
+        accepted = CreatorNotification.objects.get(kind=CreatorNotification.Kind.ACCEPTED)
+        open_accepted = f"/notifications/creator/{accepted.pk}/open/"
+        self.assertEqual(self.client.post(open_accepted).status_code, 404)
+
+        self.client.force_login(self.creator)
+        page = self.client.get("/notifications/")
+        self.assertContains(page, "Вас приняли в команду задания «Съёмка»")
+        self.assertContains(page, "Перейти в чат")
+        self.assertContains(page, "непрочитанных: 1")
+        self.assertRedirects(self.client.post(open_accepted), room + "#chat")
+        accepted.refresh_from_db()
+        self.assertIsNotNone(accepted.read_at)
+
+        self.client.force_login(self.owner)
+        for _ in range(2):
+            self.client.post(room, {"action": "complete"})
+        completed = CreatorNotification.objects.get(kind=CreatorNotification.Kind.COMPLETED)
+        self.assertEqual(completed.recipient_id, self.creator.pk)
+        self.client.force_login(self.creator)
+        page = self.client.get("/notifications/")
+        self.assertContains(page, "Задание «Съёмка» завершено")
+        self.assertContains(page, "непрочитанных: 1")
+        self.assertRedirects(self.client.post(f"/notifications/creator/{completed.pk}/open/"), room + "#about")
+        completed.refresh_from_db()
+        self.assertIsNotNone(completed.read_at)
+
+        self.client.force_login(User.objects.get(nickname="alex"))
+        self.assertContains(self.client.get("/notifications/"), "Пока ничего нового.")

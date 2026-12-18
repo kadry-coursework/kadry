@@ -57,6 +57,7 @@ urlpatterns = [
     path("messages/", room.messages, name="messages"),
     path("notifications/", notification_views.notifications, name="notifications"),
     path("notifications/<int:pk>/open/", notification_views.open_notification, name="notification_open"),
+    path("notifications/creator/<int:pk>/open/", notification_views.open_creator_notification, name="creator_notification_open"),
     path("prototype/", views.prototype, name="prototype"),
 ]
 
