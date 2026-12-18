@@ -1,7 +1,9 @@
+from random import shuffle
+
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
-from catalog.views import creator_card, projects, public_creator_profiles
+from catalog.views import creator_card, other_projects, public_creator_profiles
 from tasks.views import published_tasks, task_card
 
 
@@ -34,13 +36,46 @@ def dashboard(request):
         specialties = request.user.creator_profile.specialties.all()
         if specialties.exists():
             tasks = tasks.filter(positions__category__in=specialties).distinct()
+    recommendations = [
+        ("task", task_card(task)) for task in tasks[:2 if customer else 8]
+    ] + [
+        ("creator", creator_card(creator)) for creator in creators[:8]
+    ]
     return render(request, "dashboard.html", {
-        "creators": [creator_card(p) for p in creators[:8]],
-        "tasks": [task_card(t) for t in tasks[:2 if customer else 8]],
-        "gallery": projects(),
+        "recommendations": shuffle_recommendations(request, recommendations),
+        "gallery": dashboard_projects(request),
         "labels": ["Предыдущие рекомендации", "Следующие рекомендации"],
         "page_class": "home-page",
     })
+
+
+def shuffle_recommendations(request, cards):
+    shuffle(cards)
+    order = [f"{kind}:{card['id']}" for kind, card in cards]
+    previous_order = request.session.get("dashboard_recommendation_order", [])
+    if len(cards) > 1 and order == previous_order:
+        cards.append(cards.pop(0))
+        order.append(order.pop(0))
+    if order != previous_order:
+        request.session["dashboard_recommendation_order"] = order
+    return cards
+
+
+def dashboard_projects(request):
+    limit = 4
+    previous_ids = request.session.get("dashboard_work_ids", [])
+    projects = other_projects(request.user).order_by("?")
+    selected = list(projects.exclude(pk__in=previous_ids)[:limit])
+    remaining = limit - len(selected)
+    if remaining and previous_ids:
+        selected.extend(projects.filter(pk__in=previous_ids)[:remaining])
+    selected_ids = [work.pk for work in selected]
+    if len(selected) > 1 and selected_ids == previous_ids:
+        selected.append(selected.pop(0))
+        selected_ids.append(selected_ids.pop(0))
+    if selected_ids != previous_ids:
+        request.session["dashboard_work_ids"] = selected_ids
+    return selected
 
 
 def prototype(request):

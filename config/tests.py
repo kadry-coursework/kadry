@@ -4,6 +4,7 @@ from PIL import Image
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.conf import settings
+from django.utils import timezone
 
 from accounts.models import User
 from catalog.models import CreatorCategory, CreatorProfile, PortfolioWork, Service
@@ -152,7 +153,8 @@ class FrontendTests(TestCase):
         teammate = CreatorProfile.objects.create(user=owner, avatar="avatars/teammate.jpg")
         teammate.specialties.add(category)
         other_work = PortfolioWork.objects.create(profile=teammate, title="Чужой проект")
-        self.assertEqual(list(self.client.get("/works/").context["gallery"]), [other_work])
+        for url in ("/dashboard/", "/works/"):
+            self.assertEqual(list(self.client.get(url).context["gallery"]), [other_work])
         self.assertIn(work, self.client.get("/profile/").context["works"])
         self.assertContains(self.client.get(f"/works/{work.pk}/"), teammate.avatar.url)
         self.assertRedirects(self.client.get(member_url), f"/creators/{teammate.pk}/")
@@ -194,6 +196,33 @@ class FrontendTests(TestCase):
         self.assertEqual(str(TaskApplication.objects.get().amount), "150.50")
         self.assertEqual(ApplicationNotification.objects.count(), 1)
         self.assertEqual(self.client.get(f"/room/?task={task.pk}").status_code, 404)
+
+    def test_dashboard_rotates_works_from_other_creators(self):
+        creator = User.objects.create_user("viewer@example.org", "viewer", account_type="creator")
+        author = User.objects.create_user("other@example.org", "other", account_type="creator")
+        own_work = PortfolioWork.objects.create(profile=CreatorProfile.objects.create(user=creator), title="Моя работа")
+        other_profile = CreatorProfile.objects.create(user=author)
+        other_profile.specialties.add(CreatorCategory.objects.get(code="photographer"))
+        task = Task.objects.create(author=author, title="Чужое задание", deadline=timezone.localdate(),
+                                   published_at=timezone.now(), status=Task.Status.ACTIVE)
+        PortfolioWork.objects.bulk_create(
+            PortfolioWork(profile=other_profile, title=f"Работа коллеги {index}") for index in range(5)
+        )
+        self.client.force_login(creator)
+        first = self.client.get("/dashboard/")
+        second = self.client.get("/dashboard/")
+        self.assertContains(first, "Вдохновляйся работами коллег")
+        first_ids = {work.pk for work in first.context["gallery"]}
+        second_ids = {work.pk for work in second.context["gallery"]}
+        self.assertEqual(len(first_ids), 4)
+        self.assertEqual(len(second_ids), 4)
+        self.assertNotEqual(first_ids, second_ids)
+        self.assertNotIn(own_work.pk, first_ids | second_ids)
+        first_order = [(kind, card["id"]) for kind, card in first.context["recommendations"]]
+        second_order = [(kind, card["id"]) for kind, card in second.context["recommendations"]]
+        self.assertCountEqual(first_order, [("task", task.pk), ("creator", other_profile.pk)])
+        self.assertCountEqual(second_order, first_order)
+        self.assertNotEqual(first_order, second_order)
 
     def test_role_selection_is_saved_with_profile(self):
         user = User.objects.create_user("test@example.org", "test", account_type="customer")

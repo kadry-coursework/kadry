@@ -224,3 +224,24 @@ body textarea, body select, body [contenteditable="true"] {background-color:#fff
 .service-dialog .stack {gap:12px}
 .service-dialog .primary,.service-dialog .outline {width:100%}
 .service-dialog .primary {margin-top:8px}
+
+.signed-in .dashboard-gallery {border-top:0}
+.dashboard-gallery .create-lines {
+  grid-column:2 / -1;
+  grid-row:2;
+  align-self:center;
+  gap:.08em;
+  padding-left:clamp(12px,3cqw,42px);
+  font-size:clamp(28px,8.35cqw,130px);
+}
+.dashboard-gallery .work-grid > .note {grid-column:1 / -1}
+@media(max-width:720px) {
+  .dashboard-gallery .work-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dashboard-gallery .create-lines {
+    grid-column:1 / -1;
+    grid-row:auto;
+    padding-left:0;
+    text-align:center;
+    font-size:clamp(30px,12cqw,68px);
+  }
+}
