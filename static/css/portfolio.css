@@ -1,0 +1,48 @@
+.portfolio-form {max-width:760px;margin:0 auto}
+.portfolio-form label,.portfolio-form .team-picker {min-width:0}
+.portfolio-form textarea.field {height:110px;min-height:110px}
+.portfolio-form .project-year {display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:12px}
+.portfolio-form .team-picker {border:1px solid var(--line);padding:14px 18px;margin:0}
+.portfolio-form .team-picker legend {font:inherit;font-weight:bold;font-size:19px}
+.portfolio-form .team-picker .note {margin:0 0 12px}
+.portfolio-form [data-search] button {padding:6px 10px;margin:5px 5px 5px 0}
+.portfolio-form input[type=file] {border:1px solid var(--line);width:100%;min-width:0;padding:12px}
+.portfolio-form label.publication {display:flex;align-items:center;color:var(--ink)}
+.portfolio-form .publication input {width:auto}
+.portfolio-form .errorlist {color:var(--wine)}
+@media(max-width:480px){.portfolio-form {padding:14px}.portfolio-form .project-year {grid-template-columns:1fr}}
+
+.portfolio-heading {display:flex;align-items:start;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.portfolio-author {display:flex;align-items:center;gap:12px;margin:0 0 16px}
+.portfolio-author img {display:block;flex:none;width:36px;height:36px;border-radius:50%;object-fit:cover}
+.portfolio-author a,.portfolio-team a {font-weight:bold}
+.portfolio-author small,.portfolio-team small {display:block;color:var(--muted)}
+.portfolio-gallery {
+  display:grid;
+  --portfolio-gap:16px;
+  grid-template-columns:minmax(0,calc(60% - var(--portfolio-gap) * .3)) minmax(0,1fr);
+  gap:var(--portfolio-gap);
+  align-items:center;
+  margin-inline:auto;
+  width:100%;
+  max-width:min(820px,85vh);
+  max-width:min(820px,85svh);
+}
+.portfolio-gallery-single {grid-template-columns:minmax(0,60%);justify-content:center}
+.portfolio-extra {display:grid;gap:var(--portfolio-gap)}
+.portfolio-gallery a {display:block;position:relative;min-width:0;aspect-ratio:1;overflow:hidden}
+.portfolio-gallery .portfolio-main {aspect-ratio:3/4}
+.portfolio-gallery img {position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
+.portfolio-meta {margin:12px 0}
+.portfolio-story,.portfolio-team {border-top:1px solid var(--line);margin-top:32px;padding-top:24px}
+.portfolio-story {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.portfolio-story h2,.portfolio-team h2 {margin:0 0 12px}
+.portfolio-team ul {padding:0;list-style:none}
+.portfolio-team li {padding:8px 0}
+.portfolio-team-member {display:inline-flex;align-items:center;gap:10px}
+.portfolio-team-member img,.portfolio-team-initial {width:36px;height:36px;border-radius:50%;object-fit:cover;flex:none}
+.portfolio-team-initial {display:grid;place-items:center;background:var(--line);color:var(--wine)}
+@media(max-width:480px) {
+  .portfolio-gallery {--portfolio-gap:8px}
+  .portfolio-story {grid-template-columns:1fr}
+}

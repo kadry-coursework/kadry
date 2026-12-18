@@ -1,0 +1,66 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Редактирование профиля{% endblock %}
+{% block content %}
+<section class="view" id="workspace">
+  <form id="modeProfileForm" class="ep" method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <a class="backlink" href="{% url 'profile' %}">← Вернуться в профиль</a>
+    <h1>Редактирование профиля</h1>
+    {% if form.errors %}<div role="alert">{{ form.errors }}</div>{% endif %}
+    <div class="ep-photo">
+      <div id="epPhoto"><img {% if person.avatar %}src="{{ person.avatar.url }}"{% else %}hidden{% endif %} alt="Фото профиля"><span {% if person.avatar %}hidden{% endif %}>{{ person.nick|first|upper }}</span></div>
+      <div>
+        <h3>Фотография профиля</h3>
+        <input type="file" id="epFile" name="avatar" hidden accept="image/jpeg,image/png,image/webp">
+        <input type="checkbox" name="remove_avatar" id="removeAvatar" hidden>
+        <button type="button" id="epPick">{% if person.avatar %}Изменить фото{% else %}Добавить фото{% endif %}</button>
+        <small>JPG, JPEG, PNG или WebP до 500 КБ</small>
+        <button type="button" id="epRemove" {% if not person.avatar %}hidden{% endif %}>Удалить фото</button>
+        <small role="alert" id="epError"></small>
+      </div>
+    </div>
+    <section class="ep-data">
+      <h2>Основная информация</h2>
+      <div class="ep-pair"><label>Имя{{ form.first_name }}</label><label>Фамилия{{ form.last_name }}</label></div>
+      <label>Имя пользователя<span class="ep-nick">@{{ form.nick }}</span></label>
+      <label>Город{{ form.city }}</label>
+        <div id="epSpecs" {% if form.mode.value != "creator" %}hidden{% endif %}>Специализация
+          <div class="ep-select"><div id="epChips"></div><button id="epToggle" type="button" aria-expanded="false" aria-controls="epList" aria-label="Выбрать специализации">⌄</button></div>
+          <div id="epList" hidden>{% for field in form.specialties %}<label>{{ field.tag }} {{ field.choice_label }}</label>{% endfor %}</div>
+          <small>Можно выбрать несколько специализаций</small>
+        </div>
+      <label id="epCompany" {% if form.mode.value != "customer" %}hidden{% endif %}>
+        <span>Компания / проект <small>Необязательно</small></span>{{ form.company }}
+        <small>Оставьте поле пустым, если работаете от своего имени</small>
+      </label>
+      <label id="epBio-creator" {% if form.mode.value != "creator" %}hidden{% endif %}>
+        О себе{{ form.creator_bio }}<span><small>Расскажите о себе и своих проектах</small><small class="ep-counter"></small></span>
+      </label>
+      <label id="epBio-customer" {% if form.mode.value != "customer" %}hidden{% endif %}>
+        О себе{{ form.customer_bio }}<span><small>Расскажите о себе и своих проектах</small><small class="ep-counter"></small></span>
+      </label>
+    </section>
+    <section id="epAccount">
+      <h2>Аккаунт</h2>
+      <small>Переключайтесь между ролями на платформе</small>
+      {{ form.mode }}
+      <button type="button" class="ep-role" data-key="creator" aria-pressed="{% if form.mode.value == 'creator' %}true{% else %}false{% endif %}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M3 6h5l2-3h4l2 3h5v15H3z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span>Креатор<small>Участвовать в проектах и создавать портфолио</small></span>
+        <i aria-hidden="true">{% if form.mode.value == 'creator' %}Активный　✓{% else %}⇆{% endif %}</i>
+      </button>
+      <button type="button" class="ep-role" data-key="customer" aria-pressed="{% if form.mode.value == 'customer' %}true{% else %}false{% endif %}">
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M8 7V4h8v3M2 12q10 4 20 0M12 13v3"/></svg>
+        <span>Заказчик<small>Создавать задания и собирать команды</small></span>
+        <i aria-hidden="true">{% if form.mode.value == 'customer' %}Активный　✓{% else %}⇆{% endif %}</i>
+      </button>
+    </section>
+    <section class="ep-actions">
+      <button type="submit" class="primary">Сохранить изменения</button>
+      <button form="exitProfile" class="outline">Выйти из аккаунта</button>
+    </section>
+  </form>
+  <form id="exitProfile" method="post" action="{% url 'logout' %}">{% csrf_token %}</form>
+</section>
+{% endblock %}
+{% block extra_scripts %}<script defer src="{% static 'js/profile.js' %}"></script>{% endblock %}

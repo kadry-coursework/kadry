@@ -1,0 +1,17 @@
+<li>
+  <a class="portfolio-team-member" href="{% url 'work_member_profile' work.pk member.pk %}">
+    {% if avatar %}
+      <img src="{{ avatar.url }}" width="36" height="36" alt="">
+    {% else %}
+      <span class="portfolio-team-initial" aria-hidden="true">{{ member.nickname|first|upper }}</span>
+    {% endif %}
+    <span>
+      <strong>{{ member.get_full_name|default:member.nickname }}</strong>
+      {% if role %}
+        <small>{{ role }}</small>
+      {% elif member.creator_profile.specialties.all %}
+        <small>{{ member.creator_profile.specialties.all|join:", " }}</small>
+      {% endif %}
+    </span>
+  </a>
+</li>

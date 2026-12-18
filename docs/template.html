@@ -1,0 +1,116 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><title>Кадры · ER</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172939;font:14px Segoe UI, sans-serif;background:#f1f5f8}
+header,footer{display:flex;align-items:center;gap:12px;background:white;padding:12px 18px;flex-wrap:wrap}
+strong{font-size:20px}button,input{font:inherit;border:1px solid #ccd7df;border-radius:7px;background:white;padding:7px 12px}button{cursor:pointer}button:hover{background:#e2eef8}
+main{display:flex;height:calc(100vh - 110px)}section{overflow:auto;flex:1;background:radial-gradient(#cad6df 1px,transparent 1px) 0 0/18px 18px}
+aside{width:345px;padding:18px;background:white;overflow:auto;overflow-wrap:anywhere;line-height:1.55}aside button{width:100%;margin-bottom:5px;text-align:left;font:13px Consolas}
+h3{margin:0 0 12px}h4{color:#176683;margin:18px 0 6px}pre{white-space:pre-wrap;background:#eff4f7;padding:8px;font-size:12px}
+svg{display:block;font:14px Consolas,monospace;user-select:none}g{cursor:pointer}g:hover rect:first-child{stroke-width:3}footer{font-size:13px;color:#40566c}
+</style>
+<header><strong>Кадры / ER</strong><span id="stats"></span><input id="query" placeholder="Таблица или поле ↵"><button onclick="scaleBy(.8)">−</button><button onclick="scaleBy(1.25)">+</button><button onclick="fit()">Обзор</button><button onclick="intro()">Список и 3НФ</button><button onclick="save()">Скачать SVG</button></header>
+<main><section id="pane"><svg xmlns="http://www.w3.org/2000/svg" id="map"></svg></section><aside id="info"></aside></main>
+<footer>PK первичный ключ · FK внешний ключ → родитель · U уникальное поле · U* часть уникального набора · ? допускает NULL · 0..1 максимум одна строка · 0..N много</footer>
+<script>
+const db=__DATA__;
+const $=id=>document.getElementById(id), svg=$('map'),pane=$('pane'),info=$('info'),names=Object.keys(db)
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+
+// Stable placement by table name
+const layout=[
+'catalog_portfoliophoto catalog_portfoliowork catalog_service catalog_portfoliowork_team django_session',
+'catalog_creatorprofile_specialties catalog_creatorprofile accounts_user accounts_user_groups auth_group',
+'catalog_creatorcategory tasks_taskposition tasks_task accounts_user_user_permissions auth_group_permissions',
+'tasks_taskapplication tasks_review tasks_chat tasks_chatmember auth_permission',
+'tasks_applicationnotification tasks_teammember tasks_message django_admin_log django_content_type django_migrations']
+const W=440,P=570,boxes={},edges=[],width=5*P
+let height=0,zoom=1
+layout.map(s=>s.split(' ').filter(n=>db[n])).concat([names.filter(n=>!layout.join(' ').split(' ').includes(n))]).forEach((list,i)=>{
+ let y=78
+ list.forEach(n=>{
+ const t=db[n],h=44+t.cols.length*25
+ boxes[n]={x:70+P*(i%5),y:i===5?height+78:y,h}
+ if(i===5)height+=h+85
+ y+=h+85
+ t.keys.filter(k=>k.kind==='f').forEach(k=>{
+ const f=k.fields[0],one=t.keys.some(u=>'pu'.includes(u.kind)&&u.fields.length===1&&u.fields[0]===f)
+ edges.push({a:n,b:k.target,f,r:k.refs[0],many:one?'0..1':'0..N',parent:t.cols.find(c=>c[0]===f)[2]?'1':'0..1'})
+ })
+ })
+ height=Math.max(height,y)
+})
+$('stats').textContent='PostgreSQL · public / '+names.length+' таблиц / '+edges.length+' FK'
+svg.setAttribute('viewBox',[0,0,width,height].join(' '))
+const color=n=>({accounts:'#7044ac',catalog:'#00796d',tasks:'#1558a3'}[n.split('_')[0]]||'#46596c')
+const row=(n,f)=>boxes[n].y+51+25*db[n].cols.findIndex(c=>c[0]===f)
+function draw(sel){
+ let related=new Set([sel]),lines='',cards=''
+ edges.forEach(({a,b,f,r,many,parent},i)=>{
+ const active=sel===a||sel===b
+ if(active){related.add(a);related.add(b)}
+ const A=boxes[a],B=boxes[b],right=A.x<=B.x,s=right?1:-1
+ const x=A.x+(right?W:0),y=row(a,f),z=B.x+(A.x>=B.x?W:0),v=row(b,r)
+ const mid=x+s*(44+i%9*8),end=z+(A.x>=B.x?1:-1)*(45+i%8*8),lane=A.y-15-i%8*8
+ const d=A.x===B.x?'H'+mid+' V'+v:Math.abs(A.x-B.x)===P?'H'+mid+' V'+v:'H'+mid+' V'+lane+' H'+end+' V'+v
+ const ink=active?'#ce480d':color(a),sign=A.x>=B.x?1:-1
+ const line=`<g opacity="${active?1:sel?.07:.74}" fill="${ink}"><title>${a}.${f} → ${b}.${r}</title><path d="M${x} ${y} ${d} H${z}" fill="none" stroke="${ink}" stroke-width="${active?3:1.6}"/><path d="M${z} ${v}l${sign*9} -5v10Z"/><text x="${x+20*s}" y="${y-4}" text-anchor="middle">${many}</text><text x="${z+22*sign}" y="${v-4}" text-anchor="middle">${parent}</text></g>`
+ lines=active?lines+line:line+lines
+ })
+ names.forEach((n,i)=>{
+ const {x,y,h}=boxes[n],t=db[n],ink=color(n)
+ cards+=`<g transform="translate(${x} ${y})" opacity="${sel&&!related.has(n)?.27:1}" data-i="${i}"><rect width="440" height="${h}" rx="7" fill="white" stroke="${sel===n?'#ce480d':ink}" stroke-width="${sel===n?4:1}"/><rect width="440" height="37" rx="5" fill="${ink}"/><text x="12" y="24" fill="white" font-size="17" font-weight="bold">${esc(n)}</text>`
+ t.cols.forEach(([f,type,nn],j)=>{
+ const tags=t.keys.filter(k=>k.fields.includes(f)).map(k=>({p:'PK',f:'FK',u:k.fields.length>1?'U*':'U'}[k.kind])).filter(Boolean).join(' ')
+ cards+=`<rect y="${38+j*25}" width="439" height="25" fill="${j%2?'#eff4f8':'white'}"/><text y="${56+j*25}" fill="#142e43"><tspan x="9" fill="${ink}" font-weight="bold">${tags}</tspan><tspan x="68">${esc(f)}${nn?'':' ?'}</tspan><tspan x="430" text-anchor="end" fill="#506579">${esc(type.replace('character varying','varchar').replace('timestamp with time zone','timestamptz'))}</tspan></text>`
+ })
+ cards+='</g>'
+ })
+ svg.innerHTML=lines+cards
+}
+function size(z){zoom=z;svg.setAttribute('width',width*z);svg.setAttribute('height',height*z)}
+function scaleBy(k){
+ const x=(pane.scrollLeft+pane.clientWidth/2)/zoom,y=(pane.scrollTop+pane.clientHeight/2)/zoom
+ size(Math.min(2.5,Math.max(.1,zoom*k)))
+ pane.scrollTo(x*zoom-pane.clientWidth/2,y*zoom-pane.clientHeight/2)
+}
+function fit(){draw();size(Math.min(pane.clientWidth/width,pane.clientHeight/height))}
+function link(n,label=n){return '<button onclick="selectTable(names['+names.indexOf(n)+'])">'+esc(label)+'</button>'}
+function selectTable(n){
+ draw(n)
+ const t=db[n],b=boxes[n]
+ size(Math.min(1.15,pane.clientWidth/520))
+ pane.scrollTo((b.x+220)*zoom-pane.clientWidth/2,(b.y+b.h/2)*zoom-pane.clientHeight/2)
+ info.innerHTML='<h3>'+esc(n)+'</h3>'+['Исходящие','Входящие'].map((title,i)=>{
+ const list=edges.filter(e=>(i?e.b:e.a)===n)
+ return '<h4>'+title+' · '+list.length+'</h4>'+list.map(e=>link(i?e.a:e.b,(i?e.a+'.':'')+e.f+' ['+e.many+'] → '+(i?'':e.b+'.')+e.r+' ['+e.parent+']')).join('')
+ }).join('')+'<h4>Столбцы</h4>'+t.cols.map(([f,type,nn,id,d,c])=>'<b>'+esc(f)+'</b> '+esc(type)+(nn?' NOT NULL':' NULL')+(id?' IDENTITY '+(id==='a'?'ALWAYS':'BY DEFAULT'):'')+(d?' DEFAULT '+esc(d):'')+(c?' '+esc(c):'')+'<br>').join('')+'<h4>Ограничения PostgreSQL</h4>'+t.keys.map(k=>'<pre>'+esc(k.name)+'\n'+esc(k.def)+'</pre>').join('')+'<h4>Индексы</h4>'+(t.idx||[]).map(s=>'<pre>'+esc(s)+'</pre>').join('')
+ info.scrollTop=0
+}
+function intro(){
+ $('query').value=''
+ fit()
+ info.innerHTML='<h3>Кадры · схема БД</h3>Выберите таблицу на схеме или в списке. Оранжевые линии показывают прямые связи. Нажмите на связь в панели для перехода.<h4>Таблицы</h4>'+names.map(n=>link(n)).join('')+`
+ <h3>Третья нормальная форма</h3>
+ Для каждой нетривиальной функциональной зависимости X → A определитель X должен быть суперключом или A должно входить хотя бы в один потенциальный ключ.
+ <p>В прикладной схеме явных нарушений не видно. Для полного доказательства нужны все зависимости предметной области.</p>
+ <b>Позиция</b> определяется парой задания и категории. Название категории хранится только в справочнике.
+ <p><b>Отклик</b> уникален для пары позиции и исполнителя. Задание определяется через позицию. В таблице участника команды достаточно ссылки на отклик и даты вступления помимо id.</p>
+ <b>Многие ко многим.</b> Специализации профиля, соавторы работ и участники чатов вынесены в отдельные таблицы с уникальностью пары ключей.
+ <p>Кратности отражают ограничения БД. Правила удаления Django могут отличаться от SQL. Полные определения доступны в карточках.</p>`
+ info.scrollTop=0
+}
+function search(){
+ const q=$('query').value.trim().toLowerCase()
+ return names.filter(n=>n.includes(q)||db[n].cols.some(c=>c[0].includes(q))).sort((a,b)=>Number(b.includes(q))-Number(a.includes(q)))
+}
+$('query').oninput=()=>{info.innerHTML=search().map(n=>link(n)).join('')||'Совпадений нет'}
+$('query').onkeydown=e=>{if(e.key==='Enter'&&search().length)selectTable(search()[0])}
+svg.onclick=e=>{const g=e.target.closest('[data-i]');if(g)selectTable(names[g.dataset.i]);else draw()}
+function save(){
+ const clone=svg.cloneNode(true),a=document.createElement('a')
+ clone.setAttribute('width',width);clone.setAttribute('height',height);clone.setAttribute('style','font:14px Consolas,monospace;background:white')
+ a.href=URL.createObjectURL(new Blob([clone.outerHTML],{type:'image/svg+xml'}));a.download='Kadry.svg';a.click()
+}
+intro()
+</script></html>
+

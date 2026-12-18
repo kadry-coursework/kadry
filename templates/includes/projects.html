@@ -1,0 +1,7 @@
+{% load static %}
+{% for project in gallery %}
+<a class="dash-case project-card" href="{% url 'work_detail' project.id %}">
+<img src="{% if project.preview %}{{ project.preview }}{% else %}{% static 'img/asset-36.png' %}{% endif %}" alt="" loading="lazy">
+<div class="project-card-caption"><h3>{{ project.title }}</h3><p>{% if project.profile.user.get_full_name %}{{ project.profile.user.get_full_name }}{% else %}@{{ project.profile.user.nickname }}{% endif %}{% if project.role %} · {{ project.role }}{% endif %}</p></div>
+</a>
+{% empty %}<p class="note">Пока нет работ.</p>{% endfor %}

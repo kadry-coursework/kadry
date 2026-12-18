@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Уведомления{% endblock %}
+{% block content %}
+<section class="view">
+  <div class="eyebrow">Личное пространство</div>
+  <h1>Уведомления.</h1>
+  <div class="stack notification-list">
+    {% for notification in notifications %}
+        <article class="panel stack">
+          <h2>{{ notification.title }}</h2>
+          <p>
+            @{{ notification.nickname }} · {{ notification.created_at|date:"d.m.Y H:i" }}
+            {% if not notification.read_at %}<span class="notification-new">Новое</span>{% endif %}
+          </p>
+          <form method="post" action="{{ notification.action }}">
+            {% csrf_token %}
+            <button type="submit" class="outline">{{ notification.button }}</button>
+          </form>
+        </article>
+    {% empty %}
+      <p class="lede">Пока ничего нового.</p>
+    {% endfor %}
+  </div>
+  <a class="outline btn-like" href="{% url 'dashboard' %}">На главную</a>
+</section>
+{% endblock %}

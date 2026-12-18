@@ -1,0 +1,3 @@
+{% for review in reviews %}
+  <article class="cp-review"><b>@{{ review.author.nickname }} · {{ review.rating }}/5</b>{{ review.text|linebreaks }}</article>
+{% empty %}<p>Пока нет отзывов.</p>{% endfor %}

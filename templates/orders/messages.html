@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Сообщения{% endblock %}
+{% block content %}
+<section class="view" id="workspace">
+  <div class="eyebrow">Личное пространство</div>
+  <h1>Сообщения.</h1>
+  <p class="lede">Выберите задание, чтобы открыть его переписки.</p>
+  <div class="my-cards">
+    {% for task in tasks %}
+      <article class="my-card clean-task">
+        <h2>{{ task.title }}</h2>
+        <a class="outline" href="{% url 'room' %}?task={{ task.id }}#chat">Переписки ↗</a>
+      </article>
+    {% empty %}
+      <p class="note">Пока нет переписок.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

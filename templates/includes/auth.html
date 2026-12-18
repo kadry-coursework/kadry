@@ -1,0 +1,49 @@
+<dialog id="auth" aria-labelledby="authTitle" aria-describedby="authText">
+  <button class="close" aria-label="Закрыть">×</button>
+  <div class="eyebrow">Кадры / личный аккаунт</div>
+  <h2 id="authTitle">
+  </h2>
+  <p id="authText">
+  </p>
+  <form class="modalfields" id="authForm" method="post" data-auth-form data-login="{% url 'login' %}" data-register="{% url 'register' %}">
+    {% csrf_token %}
+    <input type="hidden" name="next">
+  <label class="auth-extra" id="emailLabel">Электронная почта<input class="field" type="email" id="email" name="email" autocomplete="email" placeholder="name@example.com" required>
+  </label>
+  <label class="auth-extra" id="nickLabel"><span id="nickTitle">Уникальный никнейм</span><input autocomplete="username" class="field" id="nickname" name="nickname" minlength="3" maxlength="50" placeholder="Ваш никнейм" required pattern="[A-Za-z0-9_.\-]+">
+  </label>
+  <label class="auth-extra" id="authModeLabel">Вид аккаунта<select class="field" id="authMode" name="mode">
+  <option value="creator">Режим креатора</option>
+  <option value="customer">Режим заказчика</option>
+  </select>
+  </label>
+  <label class="auth-extra">Пароль<input class="field" type="password" name="password" autocomplete="current-password" placeholder="Пароль" minlength="8" required>
+  </label>
+  <div role="alert" class="invalid-feedback"></div>
+  <button class="primary" id="authSubmit">Создать аккаунт</button>
+  </form>
+  <button class="linkbtn" id="switchAuth">
+  </button>
+</dialog>
+
+{% load static %}
+<div class="auth-film" aria-hidden="true">
+  <div class="film-strip">
+    {% for copy in "123" %}
+      <div class="film-sequence">
+        <span data-frame="01A" style="--still:url('{% static 'img/asset-14.jpeg' %}')"></span>
+        <span data-frame="02A" style="--still:url('{% static 'img/asset-20.jpeg' %}')"></span>
+        <span data-frame="03A" style="--still:url('{% static 'img/asset-21.jpeg' %}')"></span>
+      </div>
+    {% endfor %}
+  </div>
+  <div class="film-strip">
+    {% for copy in "123" %}
+      <div class="film-sequence">
+        <span data-frame="04A" style="--still:url('{% static 'img/asset-12.jpeg' %}')"></span>
+        <span data-frame="05A" style="--still:url('{% static 'img/asset-10.jpeg' %}')"></span>
+        <span data-frame="06A" style="--still:url('{% static 'img/asset-24.jpeg' %}')"></span>
+      </div>
+    {% endfor %}
+  </div>
+</div>

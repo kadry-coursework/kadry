@@ -1,0 +1,39 @@
+<div class="portfolio-author">
+  {% if work.profile.avatar %}<img src="{{ work.profile.avatar.url }}" width="36" height="36" alt="">{% endif %}
+  <div>
+    <a href="{% url 'work_member_profile' work.pk work.profile.user_id %}">{{ work.profile.user.get_full_name|default:work.profile.user.nickname }}</a>
+    {% if work.role %}<small>{{ work.role }}</small>{% endif %}
+  </div>
+</div>
+
+{% with main=work.preview extras=work.extra_photos %}
+  {% if main %}
+    <div class="portfolio-gallery{% if not extras %} portfolio-gallery-single{% endif %}">
+      <a class="portfolio-main" href="{{ main }}"><img src="{{ main }}" alt="{{ work.title }} — главное фото"></a>
+      {% if extras %}
+        <div class="portfolio-extra">
+          {% for photo in extras %}
+            <a href="{{ photo.image.url }}"><img src="{{ photo.image.url }}" alt="{{ work.title }} — дополнительный кадр {{ forloop.counter }}"></a>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+{% endwith %}
+{% if work.genre or work.year %}<p class="note portfolio-meta">{{ work.genre }}{% if work.genre and work.year %} · {% endif %}{{ work.year|default_if_none:"" }}</p>{% endif %}
+
+{% if work.about or work.contribution %}
+  <div class="portfolio-story">
+    {% if work.about %}<section><h2>О проекте</h2>{{ work.about|linebreaks }}</section>{% endif %}
+    {% if work.contribution %}<section><h2>Вклад в проект</h2>{{ work.contribution|linebreaks }}</section>{% endif %}
+  </div>
+{% endif %}
+<section class="portfolio-team">
+  <h2>Команда проекта</h2>
+  <ul>
+    {% include "includes/work_team_member.html" with member=work.profile.user avatar=work.profile.avatar role=work.role %}
+    {% for member in team_members %}
+      {% include "includes/work_team_member.html" with avatar=member.creator_profile.avatar role="" %}
+    {% endfor %}
+  </ul>
+</section>

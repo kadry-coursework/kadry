@@ -1,0 +1,86 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Портфолио{% endblock %}
+{% block extra_head %}<link rel="stylesheet" href="{% static 'css/portfolio.css' %}?v=4">{% endblock %}
+{% block content %}
+<section class="detail-page">
+{% if project %}
+  <a class="backlink" href="{% url 'gallery' %}">← Работы других</a>
+  <h1 class="page-title">{{ project.title }}</h1>
+  {% include "includes/work_details.html" with work=project %}
+{% else %}
+  <a class="backlink" href="{% url 'profile' %}">← Мой профиль</a>
+  {% if form %}
+    <h1 class="page-title">{% if pk %}Изменить{% else %}Добавить{% endif %} работу</h1>
+    <form class="panel stack portfolio-form" method="post" enctype="multipart/form-data">
+      {{ form.non_field_errors }}
+      {% csrf_token %}
+      <label>{{ form.title.label }}{{ form.title }}{{ form.title.errors }}</label>
+      <div class="project-year">
+        <label>{{ form.genre.label }}{{ form.genre }}{{ form.genre.errors }}</label>
+        <label>{{ form.year.label }}{{ form.year }}{{ form.year.errors }}</label>
+      </div>
+      <label>{{ form.about.label }}{{ form.about }}{{ form.about.errors }}</label>
+      {% include "includes/form_field.html" with field=form.role %}
+      {% if not form.has_active_roles %}
+        <p class="note"><a href="{% url 'profile_edit' %}">Добавьте специальность в профиле</a>, чтобы выбрать роль.</p>
+      {% endif %}
+      <label>{{ form.contribution.label }}{{ form.contribution }}{{ form.contribution.errors }}</label>
+      <fieldset class="team-picker" data-search="{% url 'team_search' %}">
+        <legend>Команда проекта</legend>
+        <p class="note">Вы уже в команде. Найдите других участников по нику и выберите их из списка.</p>
+        {{ form.team }}{{ form.team.errors }}
+        <div id="picked"></div>
+        <label>Ник участника<input class="field" placeholder="@ник" id="team-query" autocomplete="off" maxlength="80"></label>
+        <div id="matches" aria-live="polite"></div>
+      </fieldset>
+      <fieldset class="team-picker photo-picker" data-photo-editor>
+        <legend>Фотографии работы</legend>
+        <p class="note">Загрузите одну обложку или обложку и два дополнительных фото. Если обложка не выбрана отдельно, ей станет первый кадр. Обложка отображается в формате 3:4, дополнительные фото — квадратами. JPG, JPEG, PNG или WebP до 10 МБ на файл.</p>
+        <div class="photo-editor-grid">
+          {% if form.work.cover %}
+            {% include "includes/photo-editor.html" with image=form.work.cover replacement=form.cover removal=form.remove_cover caption="Главное фото" portrait=True %}
+          {% endif %}
+          {% for photo, replacement, removal in form.photo_controls %}
+            {% if not form.work.cover and forloop.first %}
+              {% include "includes/photo-editor.html" with image=photo.image caption="Главное фото" portrait=True %}
+            {% else %}
+              {% include "includes/photo-editor.html" with image=photo.image caption="Дополнительное фото" %}
+            {% endif %}
+          {% endfor %}
+          {% if not form.work.cover %}
+            {% include "includes/photo-editor.html" with replacement=form.cover caption="Добавить главное фото" portrait=True %}
+          {% endif %}
+          <div class="photo-uploads photo-editor-grid" data-photo-uploads></div>
+        </div>
+        <label class="outline photo-file-button">Добавить фото {{ form.photos }}</label>
+        <span aria-live="polite" data-photo-status></span>
+        {{ form.photos.errors }}
+      </fieldset>
+      <label class="publication">{{ form.permission }}{{ form.permission.label }}</label>{{ form.permission.errors }}
+      <button class="primary" type="submit">{% if pk %}Сохранить изменения{% else %}Опубликовать работу{% endif %}</button>
+      {% if pk %}<button class="primary delete-work" type="button" data-dialog="deleteWork">Удалить работу</button>{% endif %}
+    </form>
+    {% if pk %}
+      <dialog id="deleteWork" aria-labelledby="deleteWorkTitle">
+        <h2 id="deleteWorkTitle">Удалить работу?</h2>
+        <p>«{{ form.initial.title }}» исчезнет из портфолио. Отменить удаление будет нельзя.</p>
+        <form method="post" action="{% url 'work_delete' pk %}" class="profilemenu">
+          {% csrf_token %}
+          <button type="button" class="outline" autofocus onclick="this.closest('dialog').close()">Отмена</button>
+          <button type="submit" class="primary delete-work">Удалить</button>
+        </form>
+      </dialog>
+    {% endif %}
+  {% else %}
+    <article>
+      <div class="portfolio-heading">
+        <h1 class="page-title">{{ work.title }}</h1>
+        <a class="outline" href="{% url 'work_edit' pk %}">Изменить работу</a>
+      </div>
+      {% include "includes/work_details.html" %}
+    </article>
+  {% endif %}
+{% endif %}
+</section>
+{% endblock %}
+{% block extra_scripts %}{% if form %}<script defer src="{% static 'js/team.js' %}"></script><script defer src="{% static 'js/photo-editor.js' %}"></script>{% endif %}{% endblock %}

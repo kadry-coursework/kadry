@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}Страница не найдена{% endblock %}
+{% block content %}
+<section class="view error-page">
+  <div class="eyebrow">Ошибка 404</div>
+  <h1>Страница не найдена.</h1>
+  <p class="lede">Проверьте адрес или вернитесь к заданиям и специалистам.</p>
+  <a class="outline btn-like" href="{% url 'home' %}">На главную ↗</a>
+</section>
+{% endblock %}

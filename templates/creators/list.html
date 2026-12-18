@@ -1,0 +1,10 @@
+{% extends "base.html" %}{% load static %}
+{% block title %}Креаторы{% endblock %}
+{% block content %}
+<section id="creatorsCatalog">
+<div class="intro"><div><div class="eyebrow">Кадры / творческое сообщество</div><h1>Креаторы<span class="accent">.</span></h1></div><p>Знакомьтесь с работами, открывайте новые имена и собирайте свою команду.</p></div>
+<form class="filters" method="get" action="{% url 'creators' %}"><input class="field form-control" name="q" value="{{ query }}" placeholder="Имя или никнейм" aria-label="Поиск креаторов"><select class="field form-select" name="category"><option value="">Все специальности</option>{% for category in categories %}<option value="{{ category }}" {% if selected_category == category %}selected{% endif %}>{{ category }}</option>{% endfor %}</select><select class="field form-select" name="city"><option value="">Все города</option>{% for city in cities %}<option value="{{ city }}" {% if selected_city == city %}selected{% endif %}>{{ city }}</option>{% endfor %}</select><button class="outline" type="submit">Найти</button><a class="reset" href="{% url 'creators' %}">Сбросить</a></form>
+<div class="results"><span>Найдено креаторов: {{ creators|length }}</span>{% if not account_mode or account_mode == 'customer' %}<a data-role="customer" href="{% url 'task_create' %}">+ Создать задание ↗</a>{% endif %}</div>
+<div class="grid">{% for creator in creators %}<a class="task" href="{% url 'creator_detail' creator.id %}"><div class="cover"><img src="{{ creator.image }}" alt="Референс портфолио"><span class="index">/ 0{{ creator.id }}</span></div><div class="meta"><span>{{ creator.category }} · {{ creator.city }}</span><span class="rating">{% if creator.rating %}★ {{ creator.rating }}{% else %}Нет оценок{% endif %}</span></div><h2>{{ creator.name }}</h2><p class="profileid">{{ creator.nick }}</p><div class="cardfoot"><span class="money">{{ creator.price }}</span><span class="arrow">↗</span></div></a>{% empty %}<div class="empty">Ничего не найдено. Попробуйте изменить параметры поиска.</div>{% endfor %}</div>
+</section>
+{% endblock %}
