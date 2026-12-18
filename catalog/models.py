@@ -140,3 +140,9 @@ def remove_photo_after_commit(field):
 def remove_deleted_image(sender, instance, **kwargs):
     field = {CreatorProfile: "avatar", PortfolioWork: "cover", PortfolioPhoto: "image"}[sender]
     remove_photo_after_commit(getattr(instance, field))
+
+
+class MediaFile(models.Model):
+    name = models.CharField(max_length=255, primary_key=True)
+    data = models.BinaryField()
+    mime = models.CharField(max_length=40)
