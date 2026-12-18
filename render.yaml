@@ -1,0 +1,26 @@
+databases:
+  - name: kadry-db
+    plan: free
+    region: frankfurt
+    ipAllowList: []
+services:
+  - type: web
+    name: kadry-coursework
+    runtime: python
+    branch: develop
+    region: frankfurt
+    plan: free
+    buildCommand: pip install -r requirements.txt && python manage.py collectstatic --noinput
+    startCommand: python manage.py migrate --noinput && python manage.py seed_demo && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 1 --threads 3
+    healthCheckPath: /health/
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.12"
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kadry-db
+          property: connectionString
+      - key: DB_MEDIA
+        value: "1"
