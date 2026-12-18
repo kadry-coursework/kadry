@@ -1,0 +1,52 @@
+databases:
+  - name: kadry-db
+    plan: free
+    region: frankfurt
+    ipAllowList: []
+
+services:
+  - type: web
+    name: kadry-coursework
+    runtime: python
+    branch: develop
+    region: frankfurt
+    plan: free
+    healthCheckPath: /health/
+    buildCommand: |
+      set -eu
+      pip install -r requirements.txt 'gunicorn>=23,<28' 'whitenoise>=6.9,<7'
+      cat > config/render_settings.py <<'PY'
+      from .settings import *
+
+      STATIC_ROOT = BASE_DIR / "staticfiles"
+      MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+      SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+      SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+      if hostname := os.getenv("RENDER_EXTERNAL_HOSTNAME"):
+          ALLOWED_HOSTS.append(hostname)
+          CSRF_TRUSTED_ORIGINS = [f"https://{hostname}"]
+      PY
+      python manage.py collectstatic --noinput
+    startCommand: |
+      set -eu
+      python manage.py migrate --noinput
+      exec gunicorn config.wsgi:application --bind "0.0.0.0:$PORT" --workers 1 --threads 3
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.12"
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.render_settings
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_DEBUG
+        value: "0"
+      - key: POSTGRES_DB
+        fromDatabase: {name: kadry-db, property: database}
+      - key: POSTGRES_USER
+        fromDatabase: {name: kadry-db, property: user}
+      - key: POSTGRES_PASSWORD
+        fromDatabase: {name: kadry-db, property: password}
+      - key: POSTGRES_HOST
+        fromDatabase: {name: kadry-db, property: host}
+      - key: POSTGRES_PORT
+        fromDatabase: {name: kadry-db, property: port}
